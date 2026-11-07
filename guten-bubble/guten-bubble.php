@@ -86,13 +86,53 @@ class GutenBubble {
         add_filter( 'plugin_action_links_'.plugin_basename( __FILE__ ), [$this, 'add_action_links'] );
 
         add_filter( 'render_block_chronoir-net/guten-bubble', [$this, 'filter_render_block'] );
+
+        // A site created on a multisite network where this plugin is network activated.
+        add_action( 'wp_initialize_site', [$this, 'initialize_new_site'], 20 );
     }
 
-    /** Invoke when this plugin activates. */
-    public function activation() {
+    /**
+     * Invoke when this plugin activates.
+     *
+     * @param bool $network_wide True if the plugin is network activated on a multisite network.
+     */
+    public function activation( $network_wide = false ) {
+        if( is_multisite() && $network_wide ) {
+            // Every site has its own options and uploads folder.
+            foreach( get_sites( ['fields' => 'ids', 'number' => 0] ) as $site_id ) {
+                switch_to_blog( $site_id );
+                $this->initialize_site();
+                restore_current_blog();
+            }
+            return;
+        }
+        $this->initialize_site();
+    }
+
+    /**
+     * Initializes a new site on a multisite network where this plugin is network activated.
+     * Invoked on 'wp_initialize_site' (after the tables of the site are created).
+     *
+     * @param WP_Site $site
+     */
+    public function initialize_new_site( $site ) {
+        if( !function_exists( 'is_plugin_active_for_network' ) ) {
+            require_once ABSPATH.'wp-admin/includes/plugin.php';
+        }
+        if( !is_plugin_active_for_network( plugin_basename( __FILE__ ) ) ) {
+            return;
+        }
+        switch_to_blog( $site->blog_id );
+        $this->initialize_site();
+        restore_current_blog();
+    }
+
+    /** Saves the initial options and copies the default icons of the current site. */
+    private function initialize_site() {
         // Must run before copying the default icons, since it tells an update from a new installation
         // by the existence of the icon image folder.
         GutenBubbleSettings::initialize_options();
+        GutenBubbleCharaIcons::clear_cache();
         GutenBubbleCharaIcons::copy_default_icons();
     }
 
@@ -117,11 +157,15 @@ class GutenBubble {
         if( !is_string( $file ) || $file === '' ) {
             return $block_content;
         }
-        $src = GutenBubbleCharaIcons::get_markup_base_url().$file;
-        if( $processor->get_attribute( 'src' ) === $src ) {
+        $base_url = GutenBubbleCharaIcons::get_markup_base_url();
+        // Same as save() (which does not encode the file name): nothing to do.
+        if( $processor->get_attribute( 'src' ) === $base_url.$file ) {
             return $block_content;
         }
-        $processor->set_attribute( 'src', $src );
+        // set_attribute() passes URL attributes through esc_url(), which strips characters such as '{', '}' and '^'.
+        // Percent-encode each segment of the file name, so that the browser requests the same file.
+        $segments = array_map( 'rawurlencode', explode( '/', $file ) );
+        $processor->set_attribute( 'src', $base_url.implode( '/', $segments ) );
         return $processor->get_updated_html();
     }
 

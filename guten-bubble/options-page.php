@@ -120,6 +120,19 @@ class GutenBubbleOptionsPage {
                     <?= esc_html__( "URL of the character icon folder:", "guten-bubble-admin" ) ?> <code><?= esc_html( GutenBubbleCharaIcons::get_url() ) ?></code><br/>
                     <a href="<?= esc_url( self::get_tab_url( 'settings' ) ) ?>"><?= esc_html__( "Change them in the \"Settings\" tab", "guten-bubble-admin" ) ?></a>
                 </p>
+                <?php $missing_count = count( GutenBubbleCharaIcons::get_missing_entries() ); ?>
+                <?php if( $missing_count > 0 ): ?>
+                <p class="description"><?= esc_html( sprintf(
+                    /* translators: %d: number of the icons. */
+                    _n(
+                        "%d imported icon in the list is not found in the folder (e.g. not moved after the folder was changed). Its label, order and preset display are kept, and restored when the file is put into the folder.",
+                        "%d imported icons in the list are not found in the folder (e.g. not moved after the folder was changed). Their labels, order and preset display are kept, and restored when the files are put into the folder.",
+                        $missing_count,
+                        "guten-bubble-admin"
+                    ),
+                    $missing_count
+                ) ) ?></p>
+                <?php endif ?>
             </div>
 
             <div id="cngb-nedia-upload">

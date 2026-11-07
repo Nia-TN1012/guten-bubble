@@ -280,6 +280,20 @@ describe( 'the URL of the character icon folder', () => {
 			expect( serialize( [ block ] ) ).toContain( 'src="/media/icons/default/01-rose.png"' );
 		} );
 
+		it( 'blocks with an additional CSS class are valid and keep the class', () => {
+			const legacyHtml = serializeWithLegacy( { ...attributes, className: 'my-class' } );
+			expect( legacyHtml ).toContain( 'my-class' );
+
+			setIconBaseUrl( '/media/icons/' );
+			useNewBlock();
+			const [ block ] = parse( legacyHtml );
+
+			expect( block.isValid ).toBe( true );
+			expect( block.attributes.className ).toBe( 'my-class' );
+			expect( serialize( [ block ] ) ).toContain( 'my-class' );
+			expect( serialize( [ block ] ) ).toContain( 'src="/media/icons/my-icon.png"' );
+		} );
+
 		it( 'blocks with other changes are still invalid', () => {
 			const legacyHtml = serializeWithLegacy( attributes ).replace( 'class="chara-name"', 'class="chara-name x"' );
 

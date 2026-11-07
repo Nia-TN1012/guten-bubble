@@ -78,6 +78,15 @@ class GutenBubbleSettings {
         update_option( self::OPTION_NAME, $options );
     }
 
+    /**
+     * Returns true if the current user can change the base folder and base URL of the character icons.
+     * On a multisite network, only super admins can: a site administrator could otherwise set a folder of another site
+     * (e.g. 'wp-content/uploads/sites/2') and delete its files on the settings page.
+     */
+    public static function can_change_chara_icon_folder() {
+        return !is_multisite() || is_super_admin();
+    }
+
     /** Returns the options merged with the default values. */
     public static function get_options() {
         $options = get_option( self::OPTION_NAME, [] );
@@ -148,9 +157,15 @@ class GutenBubbleSettings {
             'use_legacy_block' => !empty( $input['use_legacy_block'] ),
         ];
 
+        // The base folder and base URL are kept as they are if the user cannot change them.
+        if( !self::can_change_chara_icon_folder() ) {
+            unset( $input['chara_icon_base_dir'], $input['chara_icon_base_url'] );
+        }
+
         // Base folder
         $old_base_dir = self::get_chara_icon_base_dir();
-        $base_dir = array_key_exists( 'chara_icon_base_dir', $input ) ? $this->sanitize_base_dir( $input['chara_icon_base_dir'], $old_base_dir ) : $old_base_dir;
+        $base_dir_valid = true;
+        $base_dir = array_key_exists( 'chara_icon_base_dir', $input ) ? $this->sanitize_base_dir( $input['chara_icon_base_dir'], $old_base_dir, $base_dir_valid ) : $old_base_dir;
         $output['chara_icon_base_dir'] = $base_dir;
         $old_abs_dir = GutenBubbleCharaIcons::get_dir_for_base( $old_base_dir );
         $abs_dir = GutenBubbleCharaIcons::get_dir_for_base( $base_dir );
@@ -165,6 +180,11 @@ class GutenBubbleSettings {
         }
 
         // Base URL
+        // If the base folder is invalid (and kept), the base URL is kept as well: the front end displays the icons with the
+        // URL, so changing only the URL would break all the icons.
+        if( !$base_dir_valid ) {
+            unset( $input['chara_icon_base_url'] );
+        }
         if( array_key_exists( 'chara_icon_base_url', $input ) ) {
             $old_base_url = self::get_chara_icon_base_url();
             $base_url = $this->sanitize_base_url( $input['chara_icon_base_url'], array_key_exists( 'chara_icon_base_url', $old ) ? $old_base_url : null );
@@ -190,9 +210,11 @@ class GutenBubbleSettings {
      *
      * @param mixed  $value Submitted value.
      * @param string $old   Previous value.
+     * @param bool   $valid Set to false if the value is invalid.
      * @return string Base folder as entered (normalized), or empty for the uploads folder.
      */
-    private function sanitize_base_dir( $value, $old ) {
+    private function sanitize_base_dir( $value, $old, &$valid ) {
+        $valid = true;
         $dir = is_string( $value ) ? trim( $value ) : '';
         if( $dir === '' ) {
             return '';
@@ -208,6 +230,9 @@ class GutenBubbleSettings {
             if( !GutenBubbleCharaIcons::is_allowed_dir( GutenBubbleCharaIcons::resolve_dir( $dir ) ) || !GutenBubbleCharaIcons::is_allowed_dir( $abs_dir ) ) {
                 $error = __( "The base folder of character icons must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR).", "guten-bubble-admin" );
             }
+            elseif( GutenBubbleCharaIcons::is_forbidden_dir( GutenBubbleCharaIcons::resolve_dir( $dir ) ) || GutenBubbleCharaIcons::is_forbidden_dir( $abs_dir ) ) {
+                $error = __( "The base folder of character icons must not be in the folders of plugins or themes.", "guten-bubble-admin" );
+            }
             elseif( !wp_mkdir_p( $abs_dir ) || !wp_is_writable( $abs_dir ) ) {
                 $error = sprintf( __( "The folder of character icons '%s' could not be created or is not writable.", "guten-bubble-admin" ), $abs_dir );
             }
@@ -217,7 +242,8 @@ class GutenBubbleSettings {
             }
         }
         if( $error !== null ) {
-            $this->add_notice( 'chara_icon_base_dir_invalid', $error.' '.__( "The previous value is kept.", "guten-bubble-admin" ), 'error' );
+            $this->add_notice( 'chara_icon_base_dir_invalid', $error.' '.__( "The previous values of the base folder and base URL are kept.", "guten-bubble-admin" ), 'error' );
+            $valid = false;
             return $old;
         }
         return $dir;
@@ -288,6 +314,9 @@ class GutenBubbleSettings {
 
     public function render_chara_icon_folder_section() {
         ?>
+        <?php if( !self::can_change_chara_icon_folder() ): ?>
+        <p><strong><?php esc_html_e( "On a multisite network, only network administrators (super admins) can change the base folder and base URL.", "guten-bubble-admin" ) ?></strong></p>
+        <?php endif ?>
         <p><?= esc_html( sprintf(
             /* translators: %s: name of the sub folder ('guten-bubble/img'). */
             __( "The character icon images are stored in the '%s' folder in the base folder, and displayed with the URL of that folder in the base URL. If they are empty, the uploads folder of WordPress and its URL are used.", "guten-bubble-admin" ),
@@ -300,9 +329,9 @@ class GutenBubbleSettings {
         ?>
         <input type="text" id="guten-bubble-chara-icon-base-dir" class="regular-text code"
             name="<?= esc_attr( self::OPTION_NAME ) ?>[chara_icon_base_dir]"
-            value="<?= esc_attr( self::get_chara_icon_base_dir() ) ?>"
+            value="<?= esc_attr( self::get_chara_icon_base_dir() ) ?>" <?php disabled( !self::can_change_chara_icon_folder() ) ?>
             placeholder="<?= esc_attr( self::to_display_path( GutenBubbleCharaIcons::get_default_base_dir() ) ) ?>" />
-        <p class="description"><?php esc_html_e( "A path relative to the WordPress installation folder, or an absolute path. It must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR).", "guten-bubble-admin" ) ?></p>
+        <p class="description"><?php esc_html_e( "A path relative to the WordPress installation folder, or an absolute path. It must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR), and not in the folders of plugins or themes.", "guten-bubble-admin" ) ?></p>
         <p class="description"><?php esc_html_e( "Folder of character icons:", "guten-bubble-admin" ) ?> <code><?= esc_html( GutenBubbleCharaIcons::get_dir() ) ?></code></p>
         <p class="description"><?php esc_html_e( "When the folder is changed, the images in the previous folder are not moved automatically. The default character icons are copied into the new folder.", "guten-bubble-admin" ) ?></p>
         <?php
@@ -313,7 +342,7 @@ class GutenBubbleSettings {
         ?>
         <input type="text" id="guten-bubble-chara-icon-base-url" class="regular-text code"
             name="<?= esc_attr( self::OPTION_NAME ) ?>[chara_icon_base_url]"
-            value="<?= esc_attr( self::get_chara_icon_base_url() ) ?>"
+            value="<?= esc_attr( self::get_chara_icon_base_url() ) ?>" <?php disabled( !self::can_change_chara_icon_folder() ) ?>
             placeholder="<?= esc_attr( GutenBubbleCharaIcons::get_default_base_url() ) ?>" />
         <p class="description"><?php esc_html_e( "A URL starting with 'http://' or 'https://', or a path starting with '/'. Set the URL of the base folder above.", "guten-bubble-admin" ) ?></p>
         <p class="description"><?php esc_html_e( "URL of the character icon folder:", "guten-bubble-admin" ) ?> <code><?= esc_html( GutenBubbleCharaIcons::get_url() ) ?></code></p>

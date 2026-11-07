@@ -45,8 +45,11 @@ class GutenBubbleCharaIcons {
      */
     const LEGACY_URL = '/wp-content/uploads/guten-bubble/img';
 
-    /** @var string|null Cache of get_markup_base_url(). */
-    private static $markup_base_url = null;
+    /** @var string[] File names being removed by remove_entries(). */
+    private static $removed_files = [];
+
+    /** @var string[] Cache of get_markup_base_url(), per site (switch_to_blog() on a multisite network). */
+    private static $markup_base_url = [];
 
     /** Returns the base folder used when the setting is empty: the uploads folder (without a trailing slash). */
     public static function get_default_base_dir() {
@@ -103,15 +106,16 @@ class GutenBubbleCharaIcons {
      * to another domain or to HTTPS does not change the saved markup (and the result of the block validation).
      */
     public static function get_markup_base_url() {
-        if( self::$markup_base_url === null ) {
-            self::$markup_base_url = trailingslashit( self::to_site_relative_url( self::get_url() ) );
+        $site_id = get_current_blog_id();
+        if( !isset( self::$markup_base_url[$site_id] ) ) {
+            self::$markup_base_url[$site_id] = trailingslashit( self::to_site_relative_url( self::get_url() ) );
         }
-        return self::$markup_base_url;
+        return self::$markup_base_url[$site_id];
     }
 
     /** Clears the cache of the resolved URL. Invoked when the settings are updated. */
     public static function clear_cache() {
-        self::$markup_base_url = null;
+        self::$markup_base_url = [];
     }
 
     /**
@@ -139,10 +143,18 @@ class GutenBubbleCharaIcons {
      */
     public static function resolve_dir( $dir ) {
         $dir = wp_normalize_path( $dir );
-        if( !path_is_absolute( $dir ) ) {
+        if( !self::is_absolute_path( $dir ) ) {
             $dir = wp_normalize_path( ABSPATH ).ltrim( $dir, '/' );
         }
         return untrailingslashit( $dir );
+    }
+
+    /**
+     * Returns true if a normalized path is absolute.
+     * path_is_absolute() does not accept a Windows drive letter followed by '/', which wp_normalize_path() gives (e.g. 'C:/xampp').
+     */
+    public static function is_absolute_path( $path ) {
+        return preg_match( '#^[a-zA-Z]:/#', $path ) === 1 || path_is_absolute( $path );
     }
 
     /**
@@ -152,44 +164,97 @@ class GutenBubbleCharaIcons {
      * check can be done before creating the folder.
      */
     public static function is_allowed_dir( $dir ) {
+        $paths = self::get_check_paths( $dir );
+        if( $paths === null ) {
+            return false;
+        }
+        $bases = self::get_check_bases( [ABSPATH, WP_CONTENT_DIR] );
+        foreach( $paths as $path ) {
+            if( !self::is_in_any( $path, $bases ) ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Returns true if the absolute path is in the folders of plugins or themes (or is one of them).
+     * The files there belong to them: the bundled files could be deleted on the settings page, and the imported
+     * images would be deleted by an update of a plugin or theme.
+     */
+    public static function is_forbidden_dir( $dir ) {
+        $paths = self::get_check_paths( $dir );
+        if( $paths === null ) {
+            return true;
+        }
+        $folders = [WP_PLUGIN_DIR, WPMU_PLUGIN_DIR, get_theme_root()];
+        if( !empty( $GLOBALS['wp_theme_directories'] ) && is_array( $GLOBALS['wp_theme_directories'] ) ) {
+            $folders = array_merge( $folders, $GLOBALS['wp_theme_directories'] );
+        }
+        $bases = self::get_check_bases( $folders );
+        foreach( $paths as $path ) {
+            if( self::is_in_any( $path, $bases ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Returns the paths to check for a folder: the path itself and its real path (that of the nearest existing
+     * parent folder + the rest, for a path that does not exist yet), or null if it cannot be resolved.
+     *
+     * @return string[]|null Normalized paths without a trailing slash.
+     */
+    private static function get_check_paths( $dir ) {
         $dir = untrailingslashit( wp_normalize_path( $dir ) );
         $existing = $dir;
         $rest = '';
         while( !file_exists( $existing ) ) {
             $parent = dirname( $existing );
-            if( $parent === $existing ) {
-                return false;
+            if( $parent === $existing || $parent === '.' ) {
+                return null;
             }
             $rest = '/'.basename( $existing ).$rest;
             $existing = $parent;
         }
         $real = realpath( $existing );
         if( $real === false ) {
-            return false;
+            return null;
         }
-        $paths = [$dir, untrailingslashit( wp_normalize_path( $real ) ).$rest];
+        return [$dir, untrailingslashit( wp_normalize_path( $real ) ).$rest];
+    }
+
+    /**
+     * Returns the folders and their real paths, normalized with a trailing slash.
+     *
+     * @param string[] $folders
+     * @return string[]
+     */
+    private static function get_check_bases( array $folders ) {
         $bases = [];
-        foreach( [ABSPATH, WP_CONTENT_DIR] as $base ) {
-            $bases[] = trailingslashit( wp_normalize_path( $base ) );
-            $real = realpath( $base );
+        foreach( $folders as $folder ) {
+            if( !is_string( $folder ) || $folder === '' ) {
+                continue;
+            }
+            $bases[] = trailingslashit( wp_normalize_path( $folder ) );
+            $real = realpath( $folder );
             if( $real !== false ) {
                 $bases[] = trailingslashit( wp_normalize_path( $real ) );
             }
         }
-        foreach( $paths as $path ) {
-            $path = trailingslashit( $path );
-            $allowed = false;
-            foreach( $bases as $base ) {
-                if( strpos( $path, $base ) === 0 ) {
-                    $allowed = true;
-                    break;
-                }
-            }
-            if( !$allowed ) {
-                return false;
+        return array_unique( $bases );
+    }
+
+    /** Returns true if the path is one of the base folders or in one of them. */
+    private static function is_in_any( $path, array $bases ) {
+        $path = trailingslashit( $path );
+        foreach( $bases as $base ) {
+            if( strpos( $path, $base ) === 0 ) {
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     /**
@@ -323,7 +388,10 @@ class GutenBubbleCharaIcons {
         $entries = array_filter( self::get_entries(), function( $entry ) use ( $files ) {
             return !in_array( $entry['file'], $files, true );
         } );
+        // The files are already deleted; do not keep their entries as the ones of missing files.
+        self::$removed_files = $files;
         self::save_entries( array_values( $entries ) );
+        self::$removed_files = [];
     }
 
     /**
@@ -336,18 +404,68 @@ class GutenBubbleCharaIcons {
 
     private static function save_entries( $entries ) {
         self::ensure_option();
-        update_option( self::OPTION_NAME, $entries, false );
+        // Also merged in sanitize(), which is registered only on 'admin_init'.
+        update_option( self::OPTION_NAME, self::merge_missing_entries( $entries ), false );
     }
 
     /**
-     * Normalizes a list of entries: drops entries of files that do not exist and duplicates,
-     * and sanitizes the labels.
+     * Returns the stored entries of the image files that do not exist in the icon image folder now
+     * (e.g. not moved yet after the base folder is changed).
      *
-     * @param mixed    $entries Stored or submitted list of entries.
-     * @param string[] $files   File names of the imported icon images.
      * @return array[]
      */
-    private static function normalize_entries( $entries, $files ) {
+    public static function get_missing_entries() {
+        $files = self::get_imported_files();
+        $exists = array_flip( $files );
+        return array_values( array_filter( self::normalize_entries( get_option( self::OPTION_NAME, [] ), $files, true ), function( $entry ) use ( $exists ) {
+            return !isset( $exists[$entry['file']] );
+        } ) );
+    }
+
+    /**
+     * Keeps the stored entries of the files that do not exist in the icon image folder now, in their positions.
+     *
+     * After the base folder is changed, the images in the previous folder are not moved automatically. Without this,
+     * saving the list (or importing or deleting an icon) before moving them would lose their labels, order and
+     * preset display. The entries are kept (not displayed) until the files are put into the folder again.
+     *
+     * @param array[] $entries Normalized entries of the existing files, in the new order.
+     * @return array[]
+     */
+    private static function merge_missing_entries( array $entries ) {
+        $files = self::get_imported_files();
+        $exists = array_flip( $files );
+        $removed = array_flip( self::$removed_files );
+        $stored = self::normalize_entries( get_option( self::OPTION_NAME, [] ), $files, true );
+        $result = [];
+        $index = 0;
+        foreach( $stored as $entry ) {
+            if( isset( $exists[$entry['file']] ) ) {
+                // A slot of an existing file: filled with the existing files in the new order.
+                if( $index < count( $entries ) ) {
+                    $result[] = $entries[$index++];
+                }
+            }
+            elseif( !isset( $removed[$entry['file']] ) ) {
+                $result[] = $entry;
+            }
+        }
+        for( ; $index < count( $entries ); $index++ ) {
+            $result[] = $entries[$index];
+        }
+        return $result;
+    }
+
+    /**
+     * Normalizes a list of entries: drops entries of files that do not exist (unless $keep_missing) and duplicates,
+     * and sanitizes the labels.
+     *
+     * @param mixed    $entries      Stored or submitted list of entries.
+     * @param string[] $files        File names of the imported icon images.
+     * @param bool     $keep_missing Keeps the entries of image file names that do not exist in $files.
+     * @return array[]
+     */
+    private static function normalize_entries( $entries, $files, $keep_missing = false ) {
         if( !is_array( $entries ) ) {
             return [];
         }
@@ -359,7 +477,10 @@ class GutenBubbleCharaIcons {
                 continue;
             }
             $file = $entry['file'];
-            if( !isset( $exists[$file] ) || isset( $seen[$file] ) ) {
+            if( isset( $seen[$file] ) ) {
+                continue;
+            }
+            if( !isset( $exists[$file] ) && ( !$keep_missing || $file !== basename( $file ) || !self::is_image_file_name( $file ) ) ) {
                 continue;
             }
             $seen[$file] = true;
@@ -401,6 +522,6 @@ class GutenBubbleCharaIcons {
             }
             $input = $entries;
         }
-        return self::normalize_entries( $input, self::get_imported_files() );
+        return self::merge_missing_entries( self::normalize_entries( $input, self::get_imported_files() ) );
     }
 }
