@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-25T04:09:39+00:00\n"
+"POT-Creation-Date: 2026-11-07T02:00:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: guten-bubble-admin\n"
@@ -39,278 +39,387 @@ msgstr ""
 msgid "https://tech.nia-tn1012.com"
 msgstr ""
 
-#: guten-bubble.php:189
+#: guten-bubble.php:220
 msgid "Guten-bubble: The built files (dist/manifest.json) were not found, so the legacy block is used instead. Run 'yarn build' to build them."
 msgstr ""
 
-#: guten-bubble.php:196
+#: guten-bubble.php:227
+#: options-page.php:49
 msgid "Settings"
 msgstr ""
 
-#: options-page.php:55
+#: options-page.php:48
+msgid "Character icons"
+msgstr ""
+
+#: options-page.php:53
 msgid "Guten-bubble settings"
 msgstr ""
 
-#: options-page.php:59
+#: options-page.php:57
 msgid "NOTICE: To use the Guten-bubble plugin, required WordPress 5.0 or later."
 msgstr ""
 
-#: options-page.php:72
-msgid "Import character icon image from media library"
-msgstr ""
-
-#: options-page.php:80
-msgid "Select character icon image"
-msgstr ""
-
-#: options-page.php:84
-msgid "Choose Image"
-msgstr ""
-
-#: options-page.php:85
-msgid "Select from media library"
-msgstr ""
-
-#: options-page.php:96
-#: options-page.php:183
-msgid "Label"
-msgstr ""
-
-#: options-page.php:100
-msgid "Text displayed in \"Character icon (preset)\" of the block. If it is empty, the file name is displayed."
-msgstr ""
-
-#: options-page.php:104
-msgid "Preset"
-msgstr ""
-
-#: options-page.php:108
-msgid "Show in \"Character icon (preset)\""
-msgstr ""
-
-#: options-page.php:110
-msgid "If it is unchecked, the icon can be used by selecting \"Custom\" and entering the file name. This setting is not applied when an imported icon image is overwritten; the setting in the list is kept."
-msgstr ""
-
-#: options-page.php:115
-msgid "Import"
+#: options-page.php:61
+msgid "Secondary menu"
 msgstr ""
 
 #: options-page.php:119
-msgid "Remarks"
+msgid "Folder of character icons:"
+msgstr ""
+
+#: options-page.php:120
+msgid "URL of the character icon folder:"
 msgstr ""
 
 #: options-page.php:121
-msgid "Select the image in the WordPress media library and import it into the image folder of Guten-bubble."
+msgid "Change them in the \"Settings\" tab"
 msgstr ""
 
-#: options-page.php:122
-msgid "The recommended image size is 120px x 120px or more."
+#: options-page.php:126
+msgid "Import character icon image from media library"
 msgstr ""
 
-#: options-page.php:123
-msgid "Imported icon images are not deleted even if they are deleted from the media library."
+#: options-page.php:134
+msgid "Select character icon image"
 msgstr ""
 
-#: options-page.php:124
-msgid "Imported icon images can be selected in \"Character icon (preset)\" of the block, in the order of the imported character icon list. To use them, \"Use legacy block\" must be disabled."
+#: options-page.php:138
+msgid "Choose Image"
 msgstr ""
 
-#: options-page.php:125
-msgid "Deleting an imported icon image does not delete the original image in the media library."
+#: options-page.php:139
+msgid "Select from media library"
 msgstr ""
 
-#: options-page.php:129
-msgid "Attention"
+#: options-page.php:150
+#: options-page.php:237
+msgid "Label"
 msgstr ""
 
-#: options-page.php:131
-msgid "If there is an image file of the same name in the import destination, it will be overwritten."
+#: options-page.php:154
+msgid "Text displayed in \"Character icon (preset)\" of the block. If it is empty, the file name is displayed."
 msgstr ""
 
-#: options-page.php:132
-msgid "When an imported icon image is deleted, the character icon is no longer displayed in the blocks that use it."
+#: options-page.php:158
+msgid "Preset"
 msgstr ""
 
-#: options-page.php:144
-msgid "Click an icon image to preview it."
+#: options-page.php:162
+msgid "Show in \"Character icon (preset)\""
 msgstr ""
 
-#: options-page.php:147
-msgid "Default character icon list"
+#: options-page.php:164
+msgid "If it is unchecked, the icon can be used by selecting \"Custom\" and entering the file name. This setting is not applied when an imported icon image is overwritten; the setting in the list is kept."
 msgstr ""
 
-#: options-page.php:151
-#: options-page.php:181
-msgid "Image"
-msgstr ""
-
-#: options-page.php:152
-#: options-page.php:182
-msgid "File name"
-msgstr ""
-
-#: options-page.php:166
-msgid "Imported character icon list"
-msgstr ""
-
-#: options-page.php:170
-msgid "No character icon images have been imported."
-msgstr ""
-
-#: options-page.php:172
-msgid "Drag the icons (or use the arrow buttons) to change the order, then save."
+#: options-page.php:169
+msgid "Import"
 msgstr ""
 
 #: options-page.php:173
-msgid "Only the icons checked in the \"Show in preset\" column can be selected in \"Character icon (preset)\" of the block. Icons unchecked in that column can be used by selecting \"Custom\" and entering the file name. Save to apply the changes."
+msgid "Remarks"
+msgstr ""
+
+#: options-page.php:175
+msgid "Select the image in the WordPress media library and import it into the image folder of Guten-bubble."
+msgstr ""
+
+#: options-page.php:176
+msgid "The recommended image size is 120px x 120px or more."
+msgstr ""
+
+#: options-page.php:177
+msgid "Imported icon images are not deleted even if they are deleted from the media library."
 msgstr ""
 
 #: options-page.php:178
-msgid "Select all icons to delete"
+msgid "Imported icon images can be selected in \"Character icon (preset)\" of the block, in the order of the imported character icon list. To use them, \"Use legacy block\" must be disabled."
 msgstr ""
 
-#: options-page.php:180
-msgid "Order"
+#: options-page.php:179
+msgid "Deleting an imported icon image does not delete the original image in the media library."
 msgstr ""
 
-#: options-page.php:184
-msgid "Show in preset"
+#: options-page.php:183
+msgid "Attention"
 msgstr ""
 
 #: options-page.php:185
+msgid "If there is an image file of the same name in the import destination, it will be overwritten."
+msgstr ""
+
+#: options-page.php:186
+msgid "When an imported icon image is deleted, the character icon is no longer displayed in the blocks that use it."
+msgstr ""
+
+#: options-page.php:198
+msgid "Click an icon image to preview it."
+msgstr ""
+
+#: options-page.php:201
+msgid "Default character icon list"
+msgstr ""
+
+#: options-page.php:205
+#: options-page.php:235
+msgid "Image"
+msgstr ""
+
+#: options-page.php:206
+#: options-page.php:236
+msgid "File name"
+msgstr ""
+
+#: options-page.php:220
+msgid "Imported character icon list"
+msgstr ""
+
+#: options-page.php:224
+msgid "No character icon images have been imported."
+msgstr ""
+
+#: options-page.php:226
+msgid "Drag the icons (or use the arrow buttons) to change the order, then save."
+msgstr ""
+
+#: options-page.php:227
+msgid "Only the icons checked in the \"Show in preset\" column can be selected in \"Character icon (preset)\" of the block. Icons unchecked in that column can be used by selecting \"Custom\" and entering the file name. Save to apply the changes."
+msgstr ""
+
+#: options-page.php:232
+msgid "Select all icons to delete"
+msgstr ""
+
+#: options-page.php:234
+msgid "Order"
+msgstr ""
+
+#: options-page.php:238
+msgid "Show in preset"
+msgstr ""
+
+#: options-page.php:239
 msgid "Actions"
 msgstr ""
 
-#: options-page.php:189
+#: options-page.php:243
 msgid "Unsaved changes to the labels, order and preset display will be lost."
 msgstr ""
 
-#: options-page.php:195
+#: options-page.php:249
 #, php-format
 msgid "Select '%s' to delete"
 msgstr ""
 
-#: options-page.php:198
+#: options-page.php:252
 msgid "Drag to change the order"
 msgstr ""
 
-#: options-page.php:206
+#: options-page.php:260
 #, php-format
 msgid "Label of '%s'"
 msgstr ""
 
-#: options-page.php:213
+#: options-page.php:267
 #, php-format
 msgid "Show '%s' in \"Character icon (preset)\""
 msgstr ""
 
-#: options-page.php:219
+#: options-page.php:273
 #, php-format
 msgid "Move '%s' up"
 msgstr ""
 
-#: options-page.php:223
+#: options-page.php:277
 #, php-format
 msgid "Move '%s' down"
 msgstr ""
 
-#: options-page.php:227
+#: options-page.php:281
 #, php-format
 msgid "Delete '%s'? The character icon will no longer be displayed in the blocks that use it. This cannot be undone."
 msgstr ""
 
-#: options-page.php:228
+#: options-page.php:282
 msgid "Delete"
 msgstr ""
 
-#: options-page.php:229
+#: options-page.php:283
 #, php-format
 msgid "Delete '%s'"
 msgstr ""
 
-#: options-page.php:236
+#: options-page.php:290
 msgid "Save labels, order and preset display"
 msgstr ""
 
-#: options-page.php:240
+#: options-page.php:294
 #, php-format
 msgid "Delete the selected icons (%d)? The character icons will no longer be displayed in the blocks that use them. This cannot be undone."
 msgstr ""
 
-#: options-page.php:241
+#: options-page.php:295
 msgid "Delete selected icons"
 msgstr ""
 
-#: options-page.php:258
+#: options-page.php:312
 msgid "Close"
-msgstr ""
-
-#: options-page.php:414
-#, php-format
-msgid "Preview '%s'"
-msgstr ""
-
-#: options-page.php:442
-#, php-format
-msgid "ERROR: The selected image URL is invalid. ('%s')"
-msgstr ""
-
-#: options-page.php:448
-#, php-format
-msgid "ERROR: '%s' is not an image file."
-msgstr ""
-
-#: options-page.php:454
-#: options-page.php:485
-#, php-format
-msgid "ERROR: '%s' does not exist or the file path is invalid."
-msgstr ""
-
-#: options-page.php:461
-#, php-format
-msgid "ERROR: Failed to import '%s'."
 msgstr ""
 
 #: options-page.php:467
 #, php-format
-msgid "Info: '%s' is imported."
+msgid "Preview '%s'"
 msgstr ""
 
-#: options-page.php:490
+#: options-page.php:495
 #, php-format
-msgid "ERROR: Failed to delete '%s'."
+msgid "ERROR: The selected image URL is invalid. ('%s')"
 msgstr ""
 
 #: options-page.php:501
 #, php-format
-msgid "Info: '%s' is deleted."
+msgid "ERROR: '%s' is not an image file."
 msgstr ""
 
 #: options-page.php:507
-#: options-page.php:517
+#: options-page.php:540
+#, php-format
+msgid "ERROR: '%s' does not exist or the file path is invalid."
+msgstr ""
+
+#: options-page.php:516
+#, php-format
+msgid "ERROR: Failed to import '%s'."
+msgstr ""
+
+#: options-page.php:522
+#, php-format
+msgid "Info: '%s' is imported."
+msgstr ""
+
+#: options-page.php:545
+#, php-format
+msgid "ERROR: Failed to delete '%s'."
+msgstr ""
+
+#: options-page.php:556
+#, php-format
+msgid "Info: '%s' is deleted."
+msgstr ""
+
+#: options-page.php:562
+#: options-page.php:572
 #, php-format
 msgid "Info: %d icon is deleted."
 msgid_plural "Info: %d icons are deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: options-page.php:513
+#: options-page.php:568
 msgid "ERROR: No icon is selected."
 msgstr ""
 
-#: settings.php:50
+#: settings.php:97
 msgid "Block settings"
 msgstr ""
 
-#: settings.php:57
+#: settings.php:104
 msgid "Use legacy block"
 msgstr ""
 
-#: settings.php:83
+#: settings.php:113
+msgid "Character icon folder"
+msgstr ""
+
+#: settings.php:120
+msgid "Folder of character icons"
+msgstr ""
+
+#: settings.php:129
+msgid "URL of the character icon folder"
+msgstr ""
+
+#: settings.php:160
+#, php-format
+msgid "Failed to copy the default character icons into '%s'."
+msgstr ""
+
+#: settings.php:164
+msgid "The folder of character icons is changed. The images in the previous folder are not moved automatically; move them if necessary."
+msgstr ""
+
+#: settings.php:176
+msgid "The URL of the character icon folder is changed. The character icons in the existing posts are displayed with the new URL by this plugin. When a block of a post is edited and the post is saved in the editor, its blocks are saved with the new URL."
+msgstr ""
+
+#: settings.php:203
+msgid "The folder of character icons must not contain '..'."
+msgstr ""
+
+#: settings.php:208
+#: settings.php:215
+msgid "The folder of character icons must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR)."
+msgstr ""
+
+#: settings.php:211
+#, php-format
+msgid "The folder of character icons '%s' could not be created or is not writable."
+msgstr ""
+
+#: settings.php:219
+#: settings.php:247
+msgid "The previous value is kept."
+msgstr ""
+
+#: settings.php:247
+msgid "The URL of the character icon folder must be a URL starting with 'http://' or 'https://', or a path starting with '/'."
+msgstr ""
+
+#: settings.php:274
 msgid "Use the legacy version (ver. 0.9.x) of the Guten-bubble block"
 msgstr ""
 
-#: settings.php:84
-msgid "Enable this only if you have a problem with the current version. Blocks created with either version can be edited with the other."
+#: settings.php:275
+msgid "Enable this only if you have a problem with the current version."
+msgstr ""
+
+#. translators: %s: URL of the character icon folder of ver. 1.0.x and earlier.
+#: settings.php:278
+#, php-format
+msgid "As long as the URL of the character icon folder is '%s', blocks created with either version can be edited with the other."
+msgstr ""
+
+#: settings.php:286
+msgid "Folder where the character icon images are stored, and its URL. If they are empty, the 'guten-bubble/img' folder in the uploads folder of WordPress is used."
+msgstr ""
+
+#: settings.php:296
+msgid "A path relative to the WordPress installation folder, or an absolute path. It must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR)."
+msgstr ""
+
+#: settings.php:297
+msgid "Current folder:"
+msgstr ""
+
+#: settings.php:298
+msgid "When the folder is changed, the images in the previous folder are not moved automatically. The default character icons are copied into the new folder."
+msgstr ""
+
+#: settings.php:309
+msgid "A URL starting with 'http://' or 'https://', or a path starting with '/'. Set the URL of the folder above."
+msgstr ""
+
+#: settings.php:310
+msgid "URL saved in the blocks:"
+msgstr ""
+
+#: settings.php:311
+msgid "The character icons in the existing posts are displayed with the URL set here, even if they were saved with another URL. If this plugin is deactivated, they are displayed with the saved URL."
+msgstr ""
+
+#. translators: %s: URL of the character icon folder of ver. 1.0.x and earlier.
+#: settings.php:315
+#, php-format
+msgid "Blocks saved with a URL other than '%s' cannot be edited with the legacy block or ver. 1.0.x."
 msgstr ""

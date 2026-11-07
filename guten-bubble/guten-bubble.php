@@ -84,19 +84,45 @@ class GutenBubble {
         add_action( 'admin_notices', [$this, 'show_build_notice'] );
 
         add_filter( 'plugin_action_links_'.plugin_basename( __FILE__ ), [$this, 'add_action_links'] );
+
+        add_filter( 'render_block_chronoir-net/guten-bubble', [$this, 'filter_render_block'] );
     }
 
     /** Invoke when this plugin activates. */
     public function activation() {
-        // Copy default character icon files. 
-        $plugin_dir = plugin_dir_path( __FILE__ ).'img';
-        $upload_dir = trailingslashit( wp_upload_dir()['basedir'] ).'guten-bubble/img/default';
-        wp_mkdir_p( $upload_dir );
-        foreach( GutenBubbleOptionsPage::$default_images as $default_img ) {
-            if( !file_exists( $upload_dir.'/'.$default_img ) ) {
-                copy( $plugin_dir.'/'.$default_img, $upload_dir.'/'.$default_img );
-            }
+        // Must run before copying the default icons, since it tells an update from a new installation
+        // by the existence of the icon image folder.
+        GutenBubbleSettings::initialize_options();
+        GutenBubbleCharaIcons::copy_default_icons();
+    }
+
+    /**
+     * Replaces the `src` of the character icon image with the current URL of the character icon folder + the file name
+     * (the `alt` of the image), so that blocks saved with another URL (e.g. before the URL was changed) display the icon.
+     * Invoked on 'render_block_chronoir-net/guten-bubble', regardless of the legacy block option.
+     *
+     * @param string $block_content Rendered (saved) markup of the block.
+     * @return string
+     */
+    public function filter_render_block( $block_content ) {
+        if( !is_string( $block_content ) || strpos( $block_content, 'chara-icon' ) === false ) {
+            return $block_content;
         }
+        $processor = new WP_HTML_Tag_Processor( $block_content );
+        // The icon image is the first <img> in <div class="chara-icon">, which comes before the content.
+        if( !$processor->next_tag( ['tag_name' => 'div', 'class_name' => 'chara-icon'] ) || !$processor->next_tag( 'img' ) ) {
+            return $block_content;
+        }
+        $file = $processor->get_attribute( 'alt' );
+        if( !is_string( $file ) || $file === '' ) {
+            return $block_content;
+        }
+        $src = GutenBubbleCharaIcons::get_markup_base_url().$file;
+        if( $processor->get_attribute( 'src' ) === $src ) {
+            return $block_content;
+        }
+        $processor->set_attribute( 'src', $src );
+        return $processor->get_updated_html();
     }
 
     /** Returns true if the files built by Vite should be used. */
@@ -114,11 +140,13 @@ class GutenBubble {
                 $this->vite_assets->get_version( self::ENTRY_SCRIPT ),
                 true
             );
-            // Options of "Character icon (preset)" for the icons imported on the settings page.
+            // Options of "Character icon (preset)" for the icons imported on the settings page, and the URL of the icon folder.
             wp_add_inline_script(
                 self::SCRIPT_HANDLE,
                 'window.gutenBubble = '.wp_json_encode( [
                     'charaIcons' => GutenBubbleCharaIcons::get_editor_options(),
+                    // Used for the `src` of the icon image in the saved markup.
+                    'iconBaseUrl' => GutenBubbleCharaIcons::get_markup_base_url(),
                 ], JSON_HEX_TAG | JSON_HEX_AMP ).';',
                 'before'
             );
@@ -169,8 +197,11 @@ class GutenBubble {
         else {
             wp_enqueue_style( self::ADMIN_STYLE_HANDLE, plugins_url( 'legacy/css/admin-gutenbubble.min.css', __FILE__ ), [], self::VERSION );
         }
-        wp_enqueue_media();
-        wp_enqueue_script( 'jquery-ui-sortable' );
+        // The media library and the sortable list are used only in the "Character icons" tab.
+        if( GutenBubbleOptionsPage::get_current_tab() === 'icons' ) {
+            wp_enqueue_media();
+            wp_enqueue_script( 'jquery-ui-sortable' );
+        }
     }
 
     /** Add settings page */

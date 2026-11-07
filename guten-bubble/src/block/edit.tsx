@@ -22,7 +22,7 @@ import {
 	getTailTypeOptions,
 	getThemeColorOptions,
 } from './constants';
-import { renderBubble, resolveCharaIcon } from './render';
+import { getIconBaseUrl, renderBubble, resolveCharaIcon } from './render';
 import type { ChildrenValue, GutenBubbleAttributes } from './types';
 
 /** Converts a `children` sourced value to plain text for text inputs. */
@@ -118,6 +118,7 @@ export default function Edit( { attributes, setAttributes }: BlockEditProps< Gut
 					effectCharaRadius: attributes.effect_chara_radius,
 					effectBubbleRadius: attributes.effect_bubble_radius,
 					animation: attributes.animation,
+					iconBaseUrl: getIconBaseUrl(),
 				} ) }
 			</div>
 			<InspectorControls>
@@ -139,7 +140,11 @@ export default function Edit( { attributes, setAttributes }: BlockEditProps< Gut
 							<>
 								{ __( 'Enabled only when "Custom" is selected for the "Character icon (preset)".', 'guten-bubble' ) }
 								<br />
-								{ __( 'Specifies a image file in the \'/wp-content/uploads/guten-bubble/img/\' folder.', 'guten-bubble' ) }
+								{ sprintf(
+									/* translators: %s: URL of the character icon folder. */
+									__( 'Specifies a image file in the \'%s\' folder.', 'guten-bubble' ),
+									getIconBaseUrl()
+								) }
 							</>
 						}
 						placeholder={ __( 'Character icon file name', 'guten-bubble' ) }

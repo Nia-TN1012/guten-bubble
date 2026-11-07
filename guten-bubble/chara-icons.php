@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Character icon images imported into the uploads folder, and their labels and order.
+ * Character icon images imported into the icon image folder (set on the settings page), and their labels and order.
  *
  * The labels, order and visibility are stored as a list in the option, in display order:
  *     [ ['file' => 'nia.png', 'label' => 'Nia', 'preset' => true], ['file' => 'tmp.png', 'label' => '', 'preset' => false], ... ]
@@ -26,14 +26,159 @@ class GutenBubbleCharaIcons {
         add_action( 'admin_init', [$this, 'register'] );
     }
 
-    /** Returns the absolute path of the icon image folder (without a trailing slash). */
-    public static function get_dir() {
-        return trailingslashit( wp_upload_dir()['basedir'] ).'guten-bubble/img';
+    /** Sub folder of the icon image folder in the uploads folder, used when the settings are empty. */
+    const UPLOADS_SUB_DIR = 'guten-bubble/img';
+
+    /**
+     * URL of the icon image folder of ver. 1.0.x and earlier (relative to the site root).
+     * Used when the URL has never been saved since an update from those versions.
+     * Must match DEFAULT_ICON_BASE_URL in src/block/render.tsx (without the trailing slash).
+     */
+    const LEGACY_URL = '/wp-content/uploads/guten-bubble/img';
+
+    /** @var string|null Cache of get_markup_base_url(). */
+    private static $markup_base_url = null;
+
+    /** Returns the absolute path of the icon image folder used when the setting is empty (without a trailing slash). */
+    public static function get_default_dir() {
+        return wp_normalize_path( trailingslashit( wp_upload_dir( null, false )['basedir'] ).self::UPLOADS_SUB_DIR );
     }
 
-    /** Returns the URL of the icon image folder (without a trailing slash). */
+    /** Returns the URL of the icon image folder used when the setting is empty (without a trailing slash). */
+    public static function get_default_url() {
+        return trailingslashit( wp_upload_dir( null, false )['baseurl'] ).self::UPLOADS_SUB_DIR;
+    }
+
+    /** Returns the absolute path of the icon image folder (without a trailing slash). */
+    public static function get_dir() {
+        $dir = GutenBubbleSettings::get_chara_icon_dir();
+        return $dir === '' ? self::get_default_dir() : self::resolve_dir( $dir );
+    }
+
+    /**
+     * Returns the URL of the icon image folder (without a trailing slash).
+     * It is either a full URL or a path relative to the site root, as set on the settings page.
+     */
     public static function get_url() {
-        return trailingslashit( wp_upload_dir()['baseurl'] ).'guten-bubble/img';
+        $url = GutenBubbleSettings::get_chara_icon_url();
+        return $url === '' ? self::get_default_url() : $url;
+    }
+
+    /**
+     * Returns the base URL of the icon images in the block markup (with a trailing slash).
+     *
+     * The scheme and host are removed if they are the same as the site's, so that moving the site
+     * to another domain or to HTTPS does not change the saved markup (and the result of the block validation).
+     */
+    public static function get_markup_base_url() {
+        if( self::$markup_base_url === null ) {
+            self::$markup_base_url = trailingslashit( self::to_site_relative_url( self::get_url() ) );
+        }
+        return self::$markup_base_url;
+    }
+
+    /** Clears the cache of the resolved URL. Invoked when the settings are updated. */
+    public static function clear_cache() {
+        self::$markup_base_url = null;
+    }
+
+    /**
+     * Returns the path of a URL if it is on the same host (and port) as the site, otherwise the URL itself.
+     * A URL relative to the site root is returned as is.
+     */
+    public static function to_site_relative_url( $url ) {
+        $parts = wp_parse_url( $url );
+        if( !is_array( $parts ) || !isset( $parts['host'] ) ) {
+            return $url;
+        }
+        $home = wp_parse_url( home_url() );
+        $same_host = is_array( $home ) && isset( $home['host'] )
+            && strtolower( $parts['host'] ) === strtolower( $home['host'] )
+            && ( isset( $parts['port'] ) ? $parts['port'] : null ) === ( isset( $home['port'] ) ? $home['port'] : null );
+        if( !$same_host ) {
+            return $url;
+        }
+        return isset( $parts['path'] ) && $parts['path'] !== '' ? $parts['path'] : '/';
+    }
+
+    /**
+     * Resolves a folder set on the settings page to an absolute path (without a trailing slash).
+     * A relative path is relative to the WordPress installation folder (ABSPATH), like the "upload_path" option.
+     */
+    public static function resolve_dir( $dir ) {
+        $dir = wp_normalize_path( $dir );
+        if( !path_is_absolute( $dir ) ) {
+            $dir = wp_normalize_path( ABSPATH ).ltrim( $dir, '/' );
+        }
+        return untrailingslashit( $dir );
+    }
+
+    /**
+     * Returns true if the absolute path is in ABSPATH or WP_CONTENT_DIR (which can be outside ABSPATH),
+     * including those folders themselves. The real path (symbolic links resolved) is checked as well;
+     * for a path that does not exist yet, that of its nearest existing parent folder is used, so that the
+     * check can be done before creating the folder.
+     */
+    public static function is_allowed_dir( $dir ) {
+        $dir = untrailingslashit( wp_normalize_path( $dir ) );
+        $existing = $dir;
+        $rest = '';
+        while( !file_exists( $existing ) ) {
+            $parent = dirname( $existing );
+            if( $parent === $existing ) {
+                return false;
+            }
+            $rest = '/'.basename( $existing ).$rest;
+            $existing = $parent;
+        }
+        $real = realpath( $existing );
+        if( $real === false ) {
+            return false;
+        }
+        $paths = [$dir, untrailingslashit( wp_normalize_path( $real ) ).$rest];
+        $bases = [];
+        foreach( [ABSPATH, WP_CONTENT_DIR] as $base ) {
+            $bases[] = trailingslashit( wp_normalize_path( $base ) );
+            $real = realpath( $base );
+            if( $real !== false ) {
+                $bases[] = trailingslashit( wp_normalize_path( $real ) );
+            }
+        }
+        foreach( $paths as $path ) {
+            $path = trailingslashit( $path );
+            $allowed = false;
+            foreach( $bases as $base ) {
+                if( strpos( $path, $base ) === 0 ) {
+                    $allowed = true;
+                    break;
+                }
+            }
+            if( !$allowed ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Copies the bundled default icons into the 'default' folder of the icon image folder, if they are missing.
+     *
+     * @param string|null $dir Icon image folder. The current one if null.
+     * @return bool False if the folder could not be created or a file could not be copied.
+     */
+    public static function copy_default_icons( $dir = null ) {
+        $dir = ( $dir === null ? self::get_dir() : $dir ).'/default';
+        if( !wp_mkdir_p( $dir ) ) {
+            return false;
+        }
+        $plugin_dir = plugin_dir_path( __FILE__ ).'img';
+        $result = true;
+        foreach( GutenBubbleOptionsPage::$default_images as $default_img ) {
+            if( !file_exists( $dir.'/'.$default_img ) && !copy( $plugin_dir.'/'.$default_img, $dir.'/'.$default_img ) ) {
+                $result = false;
+            }
+        }
+        return $result;
     }
 
     /** Returns true if the file name has an extension of an icon image. */

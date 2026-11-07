@@ -1,7 +1,7 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import type { BlockSaveProps } from '@wordpress/blocks';
 import type { ReactNode } from 'react';
-import { renderBubble, resolveCharaIcon } from './render';
+import { getIconBaseUrl, renderBubble, resolveCharaIcon } from './render';
 import type { GutenBubbleAttributes } from './types';
 
 /**
@@ -11,6 +11,9 @@ import type { GutenBubbleAttributes } from './types';
  * (`wp-block-chronoir-net-guten-bubble`) added to its root element automatically.
  * With API version 3 this is done by useBlockProps.save(), which applies the same
  * filters, so the saved markup stays identical.
+ *
+ * Since ver. 1.1.0, the `src` of the icon image uses the URL set on the settings page.
+ * With the default URL, the markup is identical to the legacy block.
  */
 export default function save( { attributes }: BlockSaveProps< GutenBubbleAttributes > ) {
 	return renderBubble( {
@@ -27,6 +30,7 @@ export default function save( { attributes }: BlockSaveProps< GutenBubbleAttribu
 		effectCharaRadius: attributes.effect_chara_radius,
 		effectBubbleRadius: attributes.effect_bubble_radius,
 		animation: attributes.animation,
+		iconBaseUrl: getIconBaseUrl(),
 		getRootProps: useBlockProps.save,
 	} );
 }

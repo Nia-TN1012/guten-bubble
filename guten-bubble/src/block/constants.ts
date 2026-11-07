@@ -40,7 +40,7 @@ export const getDefaultCharaIconOptions = (): SelectOption[] => [
 
 /**
  * Character icons imported on the settings page, in the order set there.
- * The value is the file name in the 'wp-content/uploads/guten-bubble/img/' folder,
+ * The value is the file name in the character icon folder (set on the settings page),
  * which renders the same markup as "Custom" with that file name.
  */
 export const getImportedCharaIconOptions = (): SelectOption[] =>
