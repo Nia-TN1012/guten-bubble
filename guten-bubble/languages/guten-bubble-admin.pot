@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-07T02:00:42+00:00\n"
+"POT-Creation-Date: 2026-11-07T02:12:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: guten-bubble-admin\n"
@@ -65,10 +65,12 @@ msgid "Secondary menu"
 msgstr ""
 
 #: options-page.php:119
+#: settings.php:306
 msgid "Folder of character icons:"
 msgstr ""
 
 #: options-page.php:120
+#: settings.php:319
 msgid "URL of the character icon folder:"
 msgstr ""
 
@@ -333,11 +335,11 @@ msgid "Character icon folder"
 msgstr ""
 
 #: settings.php:120
-msgid "Folder of character icons"
+msgid "Base folder"
 msgstr ""
 
 #: settings.php:129
-msgid "URL of the character icon folder"
+msgid "Base URL"
 msgstr ""
 
 #: settings.php:160
@@ -353,73 +355,71 @@ msgstr ""
 msgid "The URL of the character icon folder is changed. The character icons in the existing posts are displayed with the new URL by this plugin. When a block of a post is edited and the post is saved in the editor, its blocks are saved with the new URL."
 msgstr ""
 
-#: settings.php:203
-msgid "The folder of character icons must not contain '..'."
+#: settings.php:204
+msgid "The base folder of character icons must not contain '..'."
 msgstr ""
 
-#: settings.php:208
-#: settings.php:215
-msgid "The folder of character icons must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR)."
+#: settings.php:209
+#: settings.php:216
+msgid "The base folder of character icons must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR)."
 msgstr ""
 
-#: settings.php:211
+#: settings.php:212
 #, php-format
 msgid "The folder of character icons '%s' could not be created or is not writable."
 msgstr ""
 
-#: settings.php:219
-#: settings.php:247
+#: settings.php:220
+#: settings.php:252
 msgid "The previous value is kept."
 msgstr ""
 
-#: settings.php:247
-msgid "The URL of the character icon folder must be a URL starting with 'http://' or 'https://', or a path starting with '/'."
+#: settings.php:252
+msgid "The base URL of character icons must be a URL starting with 'http://' or 'https://', or a path starting with '/'."
 msgstr ""
 
-#: settings.php:274
+#: settings.php:279
 msgid "Use the legacy version (ver. 0.9.x) of the Guten-bubble block"
 msgstr ""
 
-#: settings.php:275
+#: settings.php:280
 msgid "Enable this only if you have a problem with the current version."
 msgstr ""
 
 #. translators: %s: URL of the character icon folder of ver. 1.0.x and earlier.
-#: settings.php:278
+#: settings.php:283
 #, php-format
 msgid "As long as the URL of the character icon folder is '%s', blocks created with either version can be edited with the other."
 msgstr ""
 
-#: settings.php:286
-msgid "Folder where the character icon images are stored, and its URL. If they are empty, the 'guten-bubble/img' folder in the uploads folder of WordPress is used."
+#. translators: %s: name of the sub folder ('guten-bubble/img').
+#: settings.php:293
+#, php-format
+msgid "The character icon images are stored in the '%s' folder in the base folder, and displayed with the URL of that folder in the base URL. If they are empty, the uploads folder of WordPress and its URL are used."
 msgstr ""
 
-#: settings.php:296
+#: settings.php:305
 msgid "A path relative to the WordPress installation folder, or an absolute path. It must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR)."
 msgstr ""
 
-#: settings.php:297
-msgid "Current folder:"
-msgstr ""
-
-#: settings.php:298
+#: settings.php:307
 msgid "When the folder is changed, the images in the previous folder are not moved automatically. The default character icons are copied into the new folder."
 msgstr ""
 
-#: settings.php:309
-msgid "A URL starting with 'http://' or 'https://', or a path starting with '/'. Set the URL of the folder above."
+#: settings.php:318
+msgid "A URL starting with 'http://' or 'https://', or a path starting with '/'. Set the URL of the base folder above."
 msgstr ""
 
-#: settings.php:310
+#: settings.php:320
 msgid "URL saved in the blocks:"
 msgstr ""
 
-#: settings.php:311
+#: settings.php:321
 msgid "The character icons in the existing posts are displayed with the URL set here, even if they were saved with another URL. If this plugin is deactivated, they are displayed with the saved URL."
 msgstr ""
 
 #. translators: %s: URL of the character icon folder of ver. 1.0.x and earlier.
-#: settings.php:315
+#: settings.php:325
 #, php-format
 msgid "Blocks saved with a URL other than '%s' cannot be edited with the legacy block or ver. 1.0.x."
 msgstr ""

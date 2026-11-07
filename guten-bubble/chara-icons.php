@@ -26,12 +26,21 @@ class GutenBubbleCharaIcons {
         add_action( 'admin_init', [$this, 'register'] );
     }
 
-    /** Sub folder of the icon image folder in the uploads folder, used when the settings are empty. */
-    const UPLOADS_SUB_DIR = 'guten-bubble/img';
+    /**
+     * Sub folder of the icon image folder in the base folder (and of its URL in the base URL).
+     * Always appended, so that the character icons are not mixed with other files in the base folder
+     * (the files in the icon image folder can be deleted on the settings page).
+     */
+    const SUB_DIR = 'guten-bubble/img';
 
     /**
-     * URL of the icon image folder of ver. 1.0.x and earlier (relative to the site root).
+     * Base URL of ver. 1.0.x and earlier (relative to the site root).
      * Used when the URL has never been saved since an update from those versions.
+     */
+    const LEGACY_BASE_URL = '/wp-content/uploads';
+
+    /**
+     * URL of the icon image folder of ver. 1.0.x and earlier (LEGACY_BASE_URL + SUB_DIR).
      * Must match DEFAULT_ICON_BASE_URL in src/block/render.tsx (without the trailing slash).
      */
     const LEGACY_URL = '/wp-content/uploads/guten-bubble/img';
@@ -39,29 +48,52 @@ class GutenBubbleCharaIcons {
     /** @var string|null Cache of get_markup_base_url(). */
     private static $markup_base_url = null;
 
-    /** Returns the absolute path of the icon image folder used when the setting is empty (without a trailing slash). */
-    public static function get_default_dir() {
-        return wp_normalize_path( trailingslashit( wp_upload_dir( null, false )['basedir'] ).self::UPLOADS_SUB_DIR );
+    /** Returns the base folder used when the setting is empty: the uploads folder (without a trailing slash). */
+    public static function get_default_base_dir() {
+        return untrailingslashit( wp_normalize_path( wp_upload_dir( null, false )['basedir'] ) );
     }
 
-    /** Returns the URL of the icon image folder used when the setting is empty (without a trailing slash). */
-    public static function get_default_url() {
-        return trailingslashit( wp_upload_dir( null, false )['baseurl'] ).self::UPLOADS_SUB_DIR;
+    /** Returns the base URL used when the setting is empty: the URL of the uploads folder (without a trailing slash). */
+    public static function get_default_base_url() {
+        return untrailingslashit( wp_upload_dir( null, false )['baseurl'] );
+    }
+
+    /** Returns the icon image folder in the uploads folder, which ver. 1.0.x and earlier used (without a trailing slash). */
+    public static function get_default_dir() {
+        return self::get_dir_for_base( '' );
+    }
+
+    /**
+     * Returns the absolute path of the icon image folder for a base folder (without a trailing slash).
+     *
+     * @param string $base Base folder as set on the settings page; empty for the uploads folder.
+     */
+    public static function get_dir_for_base( $base ) {
+        $base_dir = $base === '' ? self::get_default_base_dir() : self::resolve_dir( $base );
+        return $base_dir.'/'.self::SUB_DIR;
+    }
+
+    /**
+     * Returns the URL of the icon image folder for a base URL (without a trailing slash).
+     *
+     * @param string $base Base URL as set on the settings page; empty for the URL of the uploads folder.
+     */
+    public static function get_url_for_base( $base ) {
+        $base_url = $base === '' ? self::get_default_base_url() : $base;
+        return untrailingslashit( $base_url ).'/'.self::SUB_DIR;
     }
 
     /** Returns the absolute path of the icon image folder (without a trailing slash). */
     public static function get_dir() {
-        $dir = GutenBubbleSettings::get_chara_icon_dir();
-        return $dir === '' ? self::get_default_dir() : self::resolve_dir( $dir );
+        return self::get_dir_for_base( GutenBubbleSettings::get_chara_icon_base_dir() );
     }
 
     /**
      * Returns the URL of the icon image folder (without a trailing slash).
-     * It is either a full URL or a path relative to the site root, as set on the settings page.
+     * It is either a full URL or a path relative to the site root, depending on the base URL set on the settings page.
      */
     public static function get_url() {
-        $url = GutenBubbleSettings::get_chara_icon_url();
-        return $url === '' ? self::get_default_url() : $url;
+        return self::get_url_for_base( GutenBubbleSettings::get_chara_icon_base_url() );
     }
 
     /**
