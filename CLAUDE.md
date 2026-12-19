@@ -80,6 +80,7 @@ Up to ver. 1.0.x, blocks were editable with both the current and the legacy bloc
 * **Translations**: `languages/guten-bubble-ja-block-guten-bubble.json` is the translation of the legacy script (looked up by the script handle). Keep it.
 * **PHP**: keep the code compatible with PHP 7.4 (no union types, `match`, nullsafe operator, etc.).
 * **Types**: `@wordpress/block-editor` ships no type definitions for its entry point; minimal declarations are in `src/types/wordpress__block-editor.d.ts`. Extend them as needed.
+* **Screenshots**: take screenshots committed to Git (e.g. `screenshot-*.png`) on the wp-env site, not on a real site, so that they contain no personal information or real site data.
 
 ## Documents
 
