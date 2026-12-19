@@ -23,11 +23,74 @@ class GutenBubbleOptionsPage {
     /** Nonce action of the icon delete form. */
     const DELETE_NONCE_ACTION = 'guten_bubble_delete_chara_icon';
 
+    /** Tabs of the settings page (values of the 'tab' query parameter). The first one is the default. */
+    const TABS = ['icons', 'settings'];
+
+    /** Returns the tab of the settings page in the request, or the default tab if it is missing or unknown. */
+    public static function get_current_tab() {
+        $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+        return in_array( $tab, self::TABS, true ) ? $tab : self::TABS[0];
+    }
+
+    /** Returns the URL of a tab of the settings page. */
+    public static function get_tab_url( $tab ) {
+        return add_query_arg( ['page' => GutenBubbleSettings::PAGE_SLUG, 'tab' => $tab], admin_url( 'options-general.php' ) );
+    }
+
     public function index() {
 
        if( !current_user_can( 'manage_options' ) ) {
            return;
        }
+
+       $tab = self::get_current_tab();
+       $tab_labels = [
+           'icons' => __( "Character icons", "guten-bubble-admin" ),
+           'settings' => __( "Settings", "guten-bubble-admin" ),
+       ];
+    ?>
+        <div class="wrap">
+            <h1><?= esc_html__( "Guten-bubble settings", "guten-bubble-admin" ) ?></h1>
+
+            <?php if( !function_exists( 'register_block_type' ) ): ?>
+            <div class="notice notice-warning">
+                <p><b><?= esc_html__( "NOTICE: To use the Guten-bubble plugin, required WordPress 5.0 or later.", "guten-bubble-admin" ) ?></b></p>
+            </div>
+            <?php endif ?>
+
+            <nav class="nav-tab-wrapper wp-clearfix" aria-label="<?= esc_attr__( "Secondary menu", "guten-bubble-admin" ) ?>">
+                <?php foreach( $tab_labels as $key => $label ): ?>
+                <a href="<?= esc_url( self::get_tab_url( $key ) ) ?>" class="nav-tab<?= $key === $tab ? ' nav-tab-active' : '' ?>"
+                    <?= $key === $tab ? 'aria-current="page"' : '' ?>><?= esc_html( $label ) ?></a>
+                <?php endforeach ?>
+            </nav>
+
+            <?php
+            if( $tab === 'settings' ) {
+                $this->render_settings_tab();
+            }
+            else {
+                $this->render_icons_tab();
+            }
+            ?>
+        </div>
+    <?php }
+
+    /** Outputs the "Settings" tab: the options registered with the Settings API (GutenBubbleSettings). */
+    private function render_settings_tab() {
+        ?>
+            <form method="post" action="options.php">
+                <?php
+                    settings_fields( GutenBubbleSettings::OPTION_GROUP );
+                    do_settings_sections( GutenBubbleSettings::PAGE_SLUG );
+                    submit_button();
+                ?>
+            </form>
+        <?php
+    }
+
+    /** Outputs the "Character icons" tab: import, lists, deletion and preview of the character icons. */
+    private function render_icons_tab() {
 
        if( isset( $_POST['selected-icon-url'] ) ) {
            check_admin_referer( self::IMPORT_NONCE_ACTION );
@@ -51,22 +114,26 @@ class GutenBubbleOptionsPage {
        $upload_url = GutenBubbleCharaIcons::get_url();
        $icon_entries = GutenBubbleCharaIcons::get_entries();
     ?>
-        <div class="wrap">
-            <h1><?= esc_html__( "Guten-bubble settings", "guten-bubble-admin" ) ?></h1>
-
-            <?php if( !function_exists( 'register_block_type' ) ): ?>
-            <div class="notice notice-warning">
-                <p><b><?= esc_html__( "NOTICE: To use the Guten-bubble plugin, required WordPress 5.0 or later.", "guten-bubble-admin" ) ?></b></p>
+            <div class="cngb-icon-folder">
+                <p class="description">
+                    <?= esc_html__( "Folder of character icons:", "guten-bubble-admin" ) ?> <code><?= esc_html( GutenBubbleCharaIcons::get_dir() ) ?></code><br/>
+                    <?= esc_html__( "URL of the character icon folder:", "guten-bubble-admin" ) ?> <code><?= esc_html( GutenBubbleCharaIcons::get_url() ) ?></code><br/>
+                    <a href="<?= esc_url( self::get_tab_url( 'settings' ) ) ?>"><?= esc_html__( "Change them in the \"Settings\" tab", "guten-bubble-admin" ) ?></a>
+                </p>
+                <?php $missing_count = count( GutenBubbleCharaIcons::get_missing_entries() ); ?>
+                <?php if( $missing_count > 0 ): ?>
+                <p class="description"><?= esc_html( sprintf(
+                    /* translators: %d: number of the icons. */
+                    _n(
+                        "%d imported icon in the list is not found in the folder (e.g. not moved after the folder was changed). Its label, order and preset display are kept, and restored when the file is put into the folder.",
+                        "%d imported icons in the list are not found in the folder (e.g. not moved after the folder was changed). Their labels, order and preset display are kept, and restored when the files are put into the folder.",
+                        $missing_count,
+                        "guten-bubble-admin"
+                    ),
+                    $missing_count
+                ) ) ?></p>
+                <?php endif ?>
             </div>
-            <?php endif ?>
-
-            <form method="post" action="options.php">
-                <?php
-                    settings_fields( GutenBubbleSettings::OPTION_GROUP );
-                    do_settings_sections( GutenBubbleSettings::PAGE_SLUG );
-                    submit_button();
-                ?>
-            </form>
 
             <div id="cngb-nedia-upload">
                 <h2><?= esc_html__( "Import character icon image from media library", "guten-bubble-admin" ) ?></h2>
@@ -258,7 +325,6 @@ class GutenBubbleOptionsPage {
                     <button type="submit" class="button"><?= esc_html__( "Close", "guten-bubble-admin" ) ?></button>
                 </form>
             </dialog>
-        </div>
         <script type="text/javascript">
             jQuery( document ).ready( function () {
                 var custom_uploader = wp.media({
@@ -454,8 +520,10 @@ class GutenBubbleOptionsPage {
                 'message' => sprintf( __( "ERROR: '%s' does not exist or the file path is invalid.", "guten-bubble-admin" ), basename( $icon_path ) )
             ];
         }
-        $existed = file_exists( $upload_dir."guten-bubble/img/".basename( $icon_path ) );
-        if( !copy( $icon_path, $upload_dir."guten-bubble/img/".basename( $icon_path ) ) ) {
+        $dest_dir = GutenBubbleCharaIcons::get_dir();
+        $dest_path = $dest_dir.'/'.basename( $icon_path );
+        $existed = file_exists( $dest_path );
+        if( !wp_mkdir_p( $dest_dir ) || !copy( $icon_path, $dest_path ) ) {
             return [
                 'success' => false,
                 'message' => sprintf( __( "ERROR: Failed to import '%s'.", "guten-bubble-admin" ), basename( $icon_path ) )

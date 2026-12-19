@@ -1,7 +1,19 @@
 import type { ReactNode } from 'react';
 
-/** Base URL of character icon images (relative to the site root). */
-const ICON_BASE_URL = '/wp-content/uploads/guten-bubble/img/';
+/**
+ * Base URL of character icon images used by ver. 1.0.x and earlier (relative to the site root).
+ * Still used when the URL set on the settings page is not available, and by the deprecated save
+ * of ver. 0.8.1 - 0.9.0 (whose markup always has this URL).
+ */
+export const DEFAULT_ICON_BASE_URL = '/wp-content/uploads/guten-bubble/img/';
+
+/**
+ * Returns the base URL of character icon images set on the settings page (with a trailing slash),
+ * or DEFAULT_ICON_BASE_URL if it is not passed from PHP (see GutenBubble::enqueue_block_editor_assets()).
+ */
+export function getIconBaseUrl(): string {
+	return window.gutenBubble?.iconBaseUrl || DEFAULT_ICON_BASE_URL;
+}
 
 export interface BubbleOptions {
 	content: ReactNode;
@@ -17,6 +29,13 @@ export interface BubbleOptions {
 	effectCharaRadius: string;
 	effectBubbleRadius: string;
 	animation: string;
+	/** Base URL of the icon image (with a trailing slash). Defaults to DEFAULT_ICON_BASE_URL. */
+	iconBaseUrl?: string;
+	/**
+	 * The whole `src` of the icon image, overriding `iconBaseUrl` + `charaIcon`.
+	 * Used by the deprecation that reproduces the `src` stored in the post.
+	 */
+	iconSrc?: string;
 	/**
 	 * Transforms the props of the root element.
 	 * save() passes useBlockProps.save to add the generated block class name.
@@ -36,6 +55,8 @@ export interface BubbleOptions {
  * validator. Class strings (including their leading spaces), element order and
  * attribute order must stay identical to renderGutenBubble() in
  * legacy/block_guten-bubble.js, otherwise existing blocks become invalid.
+ * Since ver. 1.1.0 only the `src` of the icon image may differ (the URL set on
+ * the settings page); with DEFAULT_ICON_BASE_URL the output is identical.
  * (Covered by __tests__/compatibility.test.ts.)
  */
 export function renderBubble( {
@@ -51,6 +72,8 @@ export function renderBubble( {
 	effectCharaRadius,
 	effectBubbleRadius,
 	animation,
+	iconBaseUrl = DEFAULT_ICON_BASE_URL,
+	iconSrc,
 	getRootProps = ( props ) => props,
 }: BubbleOptions ) {
 	let charaIconClass = '';
@@ -94,7 +117,7 @@ export function renderBubble( {
 				<div className="chara-icon">
 					<img
 						className={ charaIconClass }
-						src={ ICON_BASE_URL + charaIcon }
+						src={ iconSrc ?? iconBaseUrl + charaIcon }
 						alt={ charaIcon }
 					/>
 				</div>

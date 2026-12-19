@@ -3,6 +3,10 @@
  *
  * Blocks saved by the legacy script must be parsed as valid by the new block,
  * and re-serializing them must produce byte-identical markup.
+ *
+ * Since ver. 1.1.0 the `src` of the icon image uses the URL set on the settings page
+ * (window.gutenBubble.iconBaseUrl). The tests for the identity with the legacy script
+ * run without it, i.e. with the default URL.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -76,10 +80,16 @@ function useNewBlock() {
 	register( settings as unknown as BlockConfiguration );
 }
 
+/** Sets the URL of the character icon folder passed from PHP, or removes it with undefined. */
+function setIconBaseUrl( iconBaseUrl: string | undefined ) {
+	window.gutenBubble = iconBaseUrl === undefined ? undefined : { iconBaseUrl };
+}
+
 afterEach( () => {
 	if ( getBlockType( name ) ) {
 		unregisterBlockType( name );
 	}
+	setIconBaseUrl( undefined );
 } );
 
 const fixtures: Record< string, Record< string, unknown > > = {
@@ -197,5 +207,101 @@ describe( 'blocks saved by ver. 0.8.1 - 0.9.0', () => {
 		expect( block.isValid ).toBe( true );
 		expect( block.attributes.content_fontsize_v2 ).toBe( expected );
 		expect( serialize( [ block ] ) ).toBe( serialize( [ legacyBlock ] ) );
+	} );
+} );
+
+describe( 'the URL of the character icon folder', () => {
+	const DEFAULT_URL = '/wp-content/uploads/guten-bubble/img/';
+	const attributes = { chara_icon_custom: 'my-icon.png', chara_name: html( 'Alice' ), content: html( 'Hi' ) };
+
+	it( 'gives the legacy markup when it is the default URL', () => {
+		const legacyHtml = serializeWithLegacy( attributes );
+
+		setIconBaseUrl( DEFAULT_URL );
+		useNewBlock();
+		expect( serialize( [ createBlock( name, attributes ) ] ) ).toBe( legacyHtml );
+	} );
+
+	it( 'is used for the src of the icon image, and only the src differs from the legacy markup', () => {
+		const legacyHtml = serializeWithLegacy( attributes );
+
+		setIconBaseUrl( '/media/icons/' );
+		useNewBlock();
+		const newHtml = serialize( [ createBlock( name, attributes ) ] );
+
+		expect( newHtml ).toContain( 'src="/media/icons/my-icon.png"' );
+		expect( newHtml.replace( '/media/icons/', DEFAULT_URL ) ).toBe( legacyHtml );
+	} );
+
+	it( 'can be a full URL on another host', () => {
+		setIconBaseUrl( 'https://cdn.example.com/icons/' );
+		useNewBlock();
+		expect( serialize( [ createBlock( name, attributes ) ] ) ).toContain( 'src="https://cdn.example.com/icons/my-icon.png"' );
+	} );
+
+	describe( 'when it differs from the stored src', () => {
+		for ( const [ title, fixtureAttributes ] of Object.entries( fixtures ) ) {
+			it( `blocks saved by the legacy script are valid and migrate to the URL: ${ title }`, () => {
+				const legacyHtml = serializeWithLegacy( fixtureAttributes );
+
+				setIconBaseUrl( '/media/icons/' );
+				useNewBlock();
+				const [ block ] = parse( legacyHtml );
+
+				expect( block.isValid ).toBe( true );
+				expect( block.attributes ).not.toHaveProperty( 'chara_icon_src' );
+				// Re-serializing gives the markup of the current URL.
+				expect( serialize( [ block ] ) ).toBe( serialize( [ createBlock( name, fixtureAttributes ) ] ) );
+				expect( serialize( [ block ] ).replace( '/media/icons/', DEFAULT_URL ) ).toBe( legacyHtml );
+			} );
+		}
+
+		it( 'blocks saved with a URL set before are valid', () => {
+			setIconBaseUrl( 'https://example.com/old/' );
+			useNewBlock();
+			const oldHtml = serialize( [ createBlock( name, attributes ) ] );
+
+			setIconBaseUrl( '/new/' );
+			const [ block ] = parse( oldHtml );
+
+			expect( block.isValid ).toBe( true );
+			expect( serialize( [ block ] ) ).toContain( 'src="/new/my-icon.png"' );
+		} );
+
+		it( 'blocks saved by ver. 0.8.1 - 0.9.0 are valid and migrate the font size', () => {
+			const v1Html = serializeWithLegacyV1( { content: html( 'Old block' ), content_fontsize: 24 } );
+
+			setIconBaseUrl( '/media/icons/' );
+			useNewBlock();
+			const [ block ] = parse( v1Html );
+
+			expect( block.isValid ).toBe( true );
+			expect( block.attributes.content_fontsize_v2 ).toBe( '24px' );
+			expect( serialize( [ block ] ) ).toContain( 'src="/media/icons/default/01-rose.png"' );
+		} );
+
+		it( 'blocks with an additional CSS class are valid and keep the class', () => {
+			const legacyHtml = serializeWithLegacy( { ...attributes, className: 'my-class' } );
+			expect( legacyHtml ).toContain( 'my-class' );
+
+			setIconBaseUrl( '/media/icons/' );
+			useNewBlock();
+			const [ block ] = parse( legacyHtml );
+
+			expect( block.isValid ).toBe( true );
+			expect( block.attributes.className ).toBe( 'my-class' );
+			expect( serialize( [ block ] ) ).toContain( 'my-class' );
+			expect( serialize( [ block ] ) ).toContain( 'src="/media/icons/my-icon.png"' );
+		} );
+
+		it( 'blocks with other changes are still invalid', () => {
+			const legacyHtml = serializeWithLegacy( attributes ).replace( 'class="chara-name"', 'class="chara-name x"' );
+
+			setIconBaseUrl( '/media/icons/' );
+			useNewBlock();
+			const [ block ] = parse( legacyHtml );
+
+			expect( block.isValid ).toBe( false );
+		} );
 	} );
 } );

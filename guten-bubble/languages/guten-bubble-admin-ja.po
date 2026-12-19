@@ -17,87 +17,88 @@ msgstr ""
 "X-Poedit-SearchPath-0: guten-bubble.php\n"
 "X-Poedit-SearchPath-1: options-page.php\n"
 
-#: guten-bubble.php:196
+#: guten-bubble.php:271
+#: options-page.php:49
 msgid "Settings"
 msgstr "設定"
 
-#: options-page.php:55
+#: options-page.php:53
 msgid "Guten-bubble settings"
 msgstr "Guten-Bubbleの設定"
 
-#: options-page.php:59
+#: options-page.php:57
 msgid "NOTICE: To use the Guten-bubble plugin, required WordPress 5.0 or later."
 msgstr "重要: Guten-bubbleプラグインを利用するには、WordPress 5.0以降が必要です。"
 
-#: options-page.php:72
+#: options-page.php:139
 msgid "Import character icon image from media library"
 msgstr "メディアライブラリからキャラアイコン画像をインポート"
 
-#: options-page.php:80
+#: options-page.php:147
 msgid "Select character icon image"
 msgstr "キャラアイコンを選択"
 
-#: options-page.php:84
+#: options-page.php:151
 msgid "Choose Image"
 msgstr "画像を選択"
 
-#: options-page.php:85
+#: options-page.php:152
 msgid "Select from media library"
 msgstr "メディアライブラリから選択"
 
-#: options-page.php:115
+#: options-page.php:182
 msgid "Import"
 msgstr "インポート"
 
-#: options-page.php:119
+#: options-page.php:186
 msgid "Remarks"
 msgstr "備考"
 
-#: options-page.php:121
+#: options-page.php:188
 msgid "Select the image in the WordPress media library and import it into the image folder of Guten-bubble."
 msgstr "WordPressのメディアライブラリから画像を選択し、Guten-bubbleの画像フォルダにインポートします。"
 
-#: options-page.php:122
+#: options-page.php:189
 msgid "The recommended image size is 120px x 120px or more."
 msgstr "画像のサイズは120px × 120px以上を推奨します。"
 
-#: options-page.php:123
+#: options-page.php:190
 msgid "Imported icon images are not deleted even if they are deleted from the media library."
 msgstr "メディアファイルからアイコン画像を削除しても、インポート済みのものは削除されず残ります。"
 
-#: options-page.php:129
+#: options-page.php:196
 msgid "Attention"
 msgstr "注意"
 
-#: options-page.php:131
+#: options-page.php:198
 msgid "If there is an image file of the same name in the import destination, it will be overwritten."
 msgstr "インポート済みのものと同じファイル名の画像をインポートした場合、上書きされます。"
 
-#: options-page.php:147
+#: options-page.php:214
 msgid "Default character icon list"
 msgstr "デフォルトのキャラアイコン一覧"
 
-#: options-page.php:166
+#: options-page.php:233
 msgid "Imported character icon list"
 msgstr "インポート済みのキャラアイコンの一覧"
 
-#: options-page.php:442
+#: options-page.php:508
 #, php-format
 msgid "ERROR: The selected image URL is invalid. ('%s')"
 msgstr "エラー: 選択された画像のURLが無効です。(‘%s’)"
 
-#: options-page.php:454
-#: options-page.php:485
+#: options-page.php:520
+#: options-page.php:553
 #, php-format
 msgid "ERROR: '%s' does not exist or the file path is invalid."
 msgstr "エラー: ‘%s’ が存在しないか、ファイルパスが無効です。"
 
-#: options-page.php:461
+#: options-page.php:529
 #, php-format
 msgid "ERROR: Failed to import '%s'."
 msgstr "エラー: ‘%s’ のインポートに失敗しました。"
 
-#: options-page.php:467
+#: options-page.php:535
 #, php-format
 msgid "Info: '%s' is imported."
 msgstr "情報: ‘%s’ をインポートしました。"
@@ -127,192 +128,318 @@ msgstr ""
 msgid "https://tech.nia-tn1012.com"
 msgstr ""
 
-#: guten-bubble.php:189
+#: guten-bubble.php:264
 msgid "Guten-bubble: The built files (dist/manifest.json) were not found, so the legacy block is used instead. Run 'yarn build' to build them."
 msgstr "Guten-bubble: ビルド済みファイル（dist/manifest.json）が見つからないため、旧バージョンのブロックを使用しています。'yarn build' を実行してビルドしてください。"
 
-#: settings.php:50
+#: settings.php:106
 msgid "Block settings"
 msgstr "ブロックの設定"
 
-#: settings.php:57
+#: settings.php:113
 msgid "Use legacy block"
 msgstr "旧バージョンのブロック"
 
-#: settings.php:83
+#: settings.php:305
 msgid "Use the legacy version (ver. 0.9.x) of the Guten-bubble block"
 msgstr "旧バージョン（ver. 0.9.x）のGuten-bubbleブロックを利用する"
 
-#: settings.php:84
-msgid "Enable this only if you have a problem with the current version. Blocks created with either version can be edited with the other."
-msgstr "現行バージョンで問題が発生した場合にのみ有効にしてください。どちらのバージョンで作成したブロックも、もう一方のバージョンで編集できます。"
-
-#: options-page.php:96
-#: options-page.php:183
+#: options-page.php:163
+#: options-page.php:250
 msgid "Label"
 msgstr "ラベル"
 
-#: options-page.php:100
+#: options-page.php:167
 msgid "Text displayed in \"Character icon (preset)\" of the block. If it is empty, the file name is displayed."
 msgstr "ブロックの「キャラアイコン (プリセット)」に表示するテキストです。空の場合は、ファイル名を表示します。"
 
-#: options-page.php:124
+#: options-page.php:191
 msgid "Imported icon images can be selected in \"Character icon (preset)\" of the block, in the order of the imported character icon list. To use them, \"Use legacy block\" must be disabled."
 msgstr "インポートしたアイコン画像は、ブロックの「キャラアイコン (プリセット)」から、インポート済みのキャラアイコンの一覧の順で選択できます。利用するには、「旧バージョンのブロック」を無効にする必要があります。"
 
-#: options-page.php:125
+#: options-page.php:192
 msgid "Deleting an imported icon image does not delete the original image in the media library."
 msgstr "インポート済みのアイコン画像を削除しても、メディアライブラリの元の画像は削除されません。"
 
-#: options-page.php:132
+#: options-page.php:199
 msgid "When an imported icon image is deleted, the character icon is no longer displayed in the blocks that use it."
 msgstr "インポート済みのアイコン画像を削除すると、その画像を使っているブロックでは、キャラアイコンが表示されなくなります。"
 
-#: options-page.php:170
+#: options-page.php:237
 msgid "No character icon images have been imported."
 msgstr "インポート済みのキャラアイコン画像はありません。"
 
-#: options-page.php:172
+#: options-page.php:239
 msgid "Drag the icons (or use the arrow buttons) to change the order, then save."
 msgstr "アイコンをドラッグする（または矢印ボタンを使う）と並び順を変更できます。変更後は保存してください。"
 
-#: options-page.php:198
+#: options-page.php:265
 msgid "Drag to change the order"
 msgstr "ドラッグして並び順を変更"
 
-#: options-page.php:206
+#: options-page.php:273
 #, php-format
 msgid "Label of '%s'"
 msgstr "‘%s’ のラベル"
 
-#: options-page.php:227
+#: options-page.php:294
 #, php-format
 msgid "Delete '%s'? The character icon will no longer be displayed in the blocks that use it. This cannot be undone."
 msgstr "‘%s’ を削除しますか？この画像を使っているブロックでは、キャラアイコンが表示されなくなります。この操作は元に戻せません。"
 
-#: options-page.php:228
+#: options-page.php:295
 msgid "Delete"
 msgstr "削除"
 
-#: options-page.php:448
+#: options-page.php:514
 #, php-format
 msgid "ERROR: '%s' is not an image file."
 msgstr "エラー: ‘%s’ は画像ファイルではありません。"
 
-#: options-page.php:490
+#: options-page.php:558
 #, php-format
 msgid "ERROR: Failed to delete '%s'."
 msgstr "エラー: ‘%s’ の削除に失敗しました。"
 
-#: options-page.php:501
+#: options-page.php:569
 #, php-format
 msgid "Info: '%s' is deleted."
 msgstr "情報: ‘%s’ を削除しました。"
 
-#: options-page.php:151
-#: options-page.php:181
+#: options-page.php:218
+#: options-page.php:248
 msgid "Image"
 msgstr "画像"
 
-#: options-page.php:152
-#: options-page.php:182
+#: options-page.php:219
+#: options-page.php:249
 msgid "File name"
 msgstr "ファイル名"
 
-#: options-page.php:185
+#: options-page.php:252
 msgid "Actions"
 msgstr "操作"
 
-#: options-page.php:180
+#: options-page.php:247
 msgid "Order"
 msgstr "並び順"
 
-#: options-page.php:219
+#: options-page.php:286
 #, php-format
 msgid "Move '%s' up"
 msgstr "‘%s’ を上へ移動"
 
-#: options-page.php:223
+#: options-page.php:290
 #, php-format
 msgid "Move '%s' down"
 msgstr "‘%s’ を下へ移動"
 
-#: options-page.php:258
+#: options-page.php:325
 msgid "Close"
 msgstr "閉じる"
 
-#: options-page.php:414
+#: options-page.php:480
 #, php-format
 msgid "Preview '%s'"
 msgstr "‘%s’ をプレビュー"
 
-#: options-page.php:144
+#: options-page.php:211
 msgid "Click an icon image to preview it."
 msgstr "アイコン画像をクリックすると、プレビューを表示します。"
 
-#: options-page.php:229
+#: options-page.php:296
 #, php-format
 msgid "Delete '%s'"
 msgstr "‘%s’ を削除"
 
-#: options-page.php:104
+#: options-page.php:171
 msgid "Preset"
 msgstr "プリセット"
 
-#: options-page.php:108
+#: options-page.php:175
 msgid "Show in \"Character icon (preset)\""
 msgstr "「キャラクターアイコン（プリセット）」に表示する"
 
-#: options-page.php:110
+#: options-page.php:177
 msgid "If it is unchecked, the icon can be used by selecting \"Custom\" and entering the file name. This setting is not applied when an imported icon image is overwritten; the setting in the list is kept."
 msgstr "チェックを外した場合も、「カスタム」を選択してファイル名を入力すれば使用できます。インポート済みの画像を上書きした場合、この設定は反映されず、一覧の設定が保たれます。"
 
-#: options-page.php:178
+#: options-page.php:245
 msgid "Select all icons to delete"
 msgstr "削除するアイコンをすべて選択"
 
-#: options-page.php:184
+#: options-page.php:251
 msgid "Show in preset"
 msgstr "プリセットに表示"
 
-#: options-page.php:189
+#: options-page.php:256
 msgid "Unsaved changes to the labels, order and preset display will be lost."
 msgstr "ラベル・順序・プリセット表示の未保存の変更は失われます。"
 
-#: options-page.php:195
+#: options-page.php:262
 #, php-format
 msgid "Select '%s' to delete"
 msgstr "‘%s’ を削除対象に選択"
 
-#: options-page.php:213
+#: options-page.php:280
 #, php-format
 msgid "Show '%s' in \"Character icon (preset)\""
 msgstr "‘%s’ を「キャラクターアイコン（プリセット）」に表示する"
 
-#: options-page.php:236
+#: options-page.php:303
 msgid "Save labels, order and preset display"
 msgstr "ラベル・順序・プリセット表示を保存"
 
-#: options-page.php:240
+#: options-page.php:307
 #, php-format
 msgid "Delete the selected icons (%d)? The character icons will no longer be displayed in the blocks that use them. This cannot be undone."
 msgstr "選択した %d 個のアイコンを削除しますか？ これらを使用しているブロックでは、キャラクターアイコンが表示されなくなります。この操作は元に戻せません。"
 
-#: options-page.php:241
+#: options-page.php:308
 msgid "Delete selected icons"
 msgstr "選択したアイコンを削除"
 
-#: options-page.php:513
+#: options-page.php:581
 msgid "ERROR: No icon is selected."
 msgstr "エラー: アイコンが選択されていません。"
 
-#: options-page.php:507
-#: options-page.php:517
+#: options-page.php:575
+#: options-page.php:585
 #, php-format
 msgid "Info: %d icon is deleted."
 msgid_plural "Info: %d icons are deleted."
 msgstr[0] "情報: %d 個のアイコンを削除しました。"
 
-#: options-page.php:173
+#: options-page.php:240
 msgid "Only the icons checked in the \"Show in preset\" column can be selected in \"Character icon (preset)\" of the block. Icons unchecked in that column can be used by selecting \"Custom\" and entering the file name. Save to apply the changes."
 msgstr "「プリセットに表示」列にチェックを入れたアイコンのみ、ブロックの「キャラクターアイコン（プリセット）」で選択できます。この列のチェックを外したアイコンも、「カスタム」を選択してファイル名を入力すれば使用できます。変更を反映するには保存してください。"
+
+#: options-page.php:48
+msgid "Character icons"
+msgstr "キャラアイコン"
+
+#: options-page.php:61
+msgid "Secondary menu"
+msgstr "サブメニュー"
+
+#: options-page.php:119
+#: settings.php:335
+msgid "Folder of character icons:"
+msgstr "キャラアイコンの格納フォルダ:"
+
+#: options-page.php:120
+#: settings.php:348
+msgid "URL of the character icon folder:"
+msgstr "キャラアイコンのフォルダの URL:"
+
+#: options-page.php:121
+msgid "Change them in the \"Settings\" tab"
+msgstr "「設定」タブで変更できます"
+
+#: settings.php:122
+msgid "Character icon folder"
+msgstr "キャラアイコンのフォルダ"
+
+#: settings.php:175
+#, php-format
+msgid "Failed to copy the default character icons into '%s'."
+msgstr "デフォルトのキャラアイコンを '%s' にコピーできませんでした。"
+
+#: settings.php:179
+msgid "The folder of character icons is changed. The images in the previous folder are not moved automatically; move them if necessary."
+msgstr "キャラアイコンの格納フォルダを変更しました。変更前のフォルダの画像は自動で移動されません。必要に応じて移動してください。"
+
+#: settings.php:196
+msgid "The URL of the character icon folder is changed. The character icons in the existing posts are displayed with the new URL by this plugin. When a block of a post is edited and the post is saved in the editor, its blocks are saved with the new URL."
+msgstr "キャラアイコンのフォルダの URL を変更しました。既存の投稿のキャラアイコンは、このプラグインによって新しい URL で表示されます。エディタで投稿のブロックを編集して保存すると、その投稿のブロックは新しい URL で保存されます。"
+
+#: settings.php:237
+#, php-format
+msgid "The folder of character icons '%s' could not be created or is not writable."
+msgstr "キャラアイコンの格納フォルダ '%s' を作成できないか、書き込みできません。"
+
+#: settings.php:278
+msgid "The previous value is kept."
+msgstr "変更前の値を保持します。"
+
+#: settings.php:306
+msgid "Enable this only if you have a problem with the current version."
+msgstr "現行バージョンで問題が発生した場合にのみ有効にしてください。"
+
+#. translators: %s: URL of the character icon folder of ver. 1.0.x and earlier.
+#: settings.php:309
+#, php-format
+msgid "As long as the URL of the character icon folder is '%s', blocks created with either version can be edited with the other."
+msgstr "キャラアイコンのフォルダの URL が '%s' の場合は、どちらのバージョンで作成したブロックも、もう一方のバージョンで編集できます。"
+
+#: settings.php:336
+msgid "When the folder is changed, the images in the previous folder are not moved automatically. The default character icons are copied into the new folder."
+msgstr "フォルダを変更しても、変更前のフォルダの画像は自動で移動されません。デフォルトのキャラアイコンは新しいフォルダにコピーされます。"
+
+#: settings.php:349
+msgid "URL saved in the blocks:"
+msgstr "ブロックに保存される URL:"
+
+#: settings.php:350
+msgid "The character icons in the existing posts are displayed with the URL set here, even if they were saved with another URL. If this plugin is deactivated, they are displayed with the saved URL."
+msgstr "既存の投稿のキャラアイコンは、別の URL で保存されていても、ここで設定した URL で表示されます。このプラグインを無効化した場合は、保存されている URL で表示されます。"
+
+#. translators: %s: URL of the character icon folder of ver. 1.0.x and earlier.
+#: settings.php:354
+#, php-format
+msgid "Blocks saved with a URL other than '%s' cannot be edited with the legacy block or ver. 1.0.x."
+msgstr "'%s' 以外の URL で保存したブロックは、旧バージョンのブロックや ver. 1.0.x では編集できません。"
+
+#: settings.php:129
+msgid "Base folder"
+msgstr "基準フォルダ"
+
+#: settings.php:138
+msgid "Base URL"
+msgstr "基準 URL"
+
+#: settings.php:226
+msgid "The base folder of character icons must not contain '..'."
+msgstr "キャラアイコンの基準フォルダに '..' は使用できません。"
+
+#: settings.php:231
+#: settings.php:241
+msgid "The base folder of character icons must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR)."
+msgstr "キャラアイコンの基準フォルダは、WordPress のインストールフォルダ（ABSPATH）または wp-content フォルダ（WP_CONTENT_DIR）の中を指定してください。"
+
+#: settings.php:278
+msgid "The base URL of character icons must be a URL starting with 'http://' or 'https://', or a path starting with '/'."
+msgstr "キャラアイコンの基準 URL は、'http://' または 'https://' で始まる URL か、'/' で始まるパスを指定してください。"
+
+#. translators: %s: name of the sub folder ('guten-bubble/img').
+#: settings.php:322
+#, php-format
+msgid "The character icon images are stored in the '%s' folder in the base folder, and displayed with the URL of that folder in the base URL. If they are empty, the uploads folder of WordPress and its URL are used."
+msgstr "キャラアイコン画像は、基準フォルダ内の '%s' フォルダに格納され、基準 URL 内の同じフォルダの URL で表示されます。空欄の場合は、WordPress のアップロードフォルダとその URL を使用します。"
+
+#: settings.php:347
+msgid "A URL starting with 'http://' or 'https://', or a path starting with '/'. Set the URL of the base folder above."
+msgstr "'http://' または 'https://' で始まる URL か、'/' で始まるパスで指定します。上の基準フォルダの URL を指定してください。"
+
+#. translators: %d: number of the icons.
+#: options-page.php:127
+#, php-format
+msgid "%d imported icon in the list is not found in the folder (e.g. not moved after the folder was changed). Its label, order and preset display are kept, and restored when the file is put into the folder."
+msgid_plural "%d imported icons in the list are not found in the folder (e.g. not moved after the folder was changed). Their labels, order and preset display are kept, and restored when the files are put into the folder."
+msgstr[0] "一覧のインポート済みアイコンのうち %d 件が、フォルダ内に見つかりません（フォルダの変更後に画像を移動していない場合など）。ラベル・順序・プリセット表示の設定は保持されており、画像をフォルダに置くと元に戻ります。"
+
+#: settings.php:234
+msgid "The base folder of character icons must not be in the folders of plugins or themes."
+msgstr "キャラアイコンの基準フォルダには、プラグインやテーマのフォルダの中は指定できません。"
+
+#: settings.php:245
+msgid "The previous values of the base folder and base URL are kept."
+msgstr "基準フォルダと基準 URL は変更前の値を保持します。"
+
+#: settings.php:318
+msgid "On a multisite network, only network administrators (super admins) can change the base folder and base URL."
+msgstr "マルチサイトでは、基準フォルダと基準 URL を変更できるのはネットワーク管理者（特権管理者）のみです。"
+
+#: settings.php:334
+msgid "A path relative to the WordPress installation folder, or an absolute path. It must be in the WordPress installation folder (ABSPATH) or the wp-content folder (WP_CONTENT_DIR), and not in the folders of plugins or themes."
+msgstr "WordPress のインストールフォルダからの相対パス、または絶対パスで指定します。WordPress のインストールフォルダ（ABSPATH）または wp-content フォルダ（WP_CONTENT_DIR）の中で、プラグインやテーマのフォルダ以外を指定してください。"

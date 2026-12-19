@@ -94,10 +94,6 @@ msgid "Enabled only when \"Custom\" is selected for the \"Character icon (preset
 msgstr "「キャラアイコン (プリセット)」で「カスタム」が選択されている場合にのみ有効になります。"
 
 #: dist/assets/block-guten-bubble.js:1
-msgid "Specifies a image file in the '/wp-content/uploads/guten-bubble/img/' folder."
-msgstr "'/wp-content/uploads/guten-bubble/img/' フォルダ内の画像ファイルを指定します。"
-
-#: dist/assets/block-guten-bubble.js:1
 msgid "Character icon file name"
 msgstr "キャラアイコンのファイル名"
 
@@ -358,3 +354,8 @@ msgstr "%s (見つかりません)"
 #, js-format
 msgid "%s (hidden)"
 msgstr "%s（非表示）"
+
+#: dist/assets/block-guten-bubble.js:1
+#, js-format
+msgid "Specifies a image file in the '%s' folder."
+msgstr "'%s' フォルダ内の画像ファイルを指定します。"
