@@ -115,6 +115,11 @@ Two subagents are defined in `.claude/agents/` (English; Claude Code format). Th
 * Commit messages: English, a short imperative summary line (e.g. `Add legacy block option`), with details in the body if needed.
 * Never commit `dist/`, `svn/`, `guten-bubble.zip` or `.claude/settings.local.json`.
 
+## Release preparation
+
+* Before preparing a release (bumping the version for a release, or creating a `release/<version>` branch), check the latest WordPress version (e.g. `https://api.wordpress.org/core/version-check/1.7/`) and compare it with `Tested up to` in `guten-bubble/readme.txt`.
+* If a newer WordPress minor release (e.g. 7.2 when `Tested up to` is 7.1) has been released, tell the user and propose testing the plugin with it (in wp-env) and updating `Tested up to`. Let the user decide; do not test or update it without asking.
+
 ## Actions that require the user's instruction
 
 * Pushing this repository to GitHub.
