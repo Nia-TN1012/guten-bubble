@@ -36,15 +36,19 @@ Guten-bubble can create a speech bubble display like a chat conversation.
 
 Open Guten-bubble settings page in the setting menu of the admin page.
 Press the 'Select from media library' button to select the icon image you want to use from the media library (if you have not uploaded it yet, upload it here) and press the 'Import' button to import.
-( Or upload the icon image files to the `/wp-content/uploads/guten-bubble/img` directory ( that is created on plugin install ) using FTP software etc. )
+( Or upload the icon image files to the character icon folder ( `/wp-content/uploads/guten-bubble/img` by default, created on plugin install ) using FTP software etc. )
 
 The imported icon images can be selected in the "Imported icons" group of the "Character icon (preset)" drop-down box in the Inspector of "Guten-bubble" block.
 In the settings page, you can set the label displayed in the drop-down box (also when importing), change the order by dragging the icons (or using the arrow buttons), and delete the imported icon images (also several at once).
 You can also choose whether each imported icon image is shown in the drop-down box (also when importing). The icon images that are not shown can still be used with "custom" described below.
 
 Alternatively, select "custom" from the "Character icon (preset)" drop-down box
-and enter the file name of the icon image ( relative path from `/wp-content/uploads/guten-bubble/img` directory ) in the "Character icon (custom)" input box,
+and enter the file name of the icon image ( relative path from the character icon folder ) in the "Character icon (custom)" input box,
 that Icon image can be used.
+
+The character icon folder is the `guten-bubble/img` folder in the base folder, and its URL is that folder in the base URL.
+You can change the base folder and base URL in the "Settings" tab of the settings page (if they are empty, the uploads folder of WordPress and its URL are used).
+When the URL is changed, the character icons in the existing posts are displayed with the new URL. The images in the previous folder are not moved automatically.
 
 Note: The imported icon images cannot be selected in the "Character icon (preset)" of the legacy block ('Use legacy block' option). Blocks using them are still displayed correctly.
 
@@ -55,6 +59,10 @@ Note: The imported icon images cannot be selected in the "Character icon (preset
 
 == Changelog ==
 
+= 1.1.0 =
+* Added the base folder and base URL of the character icon folder to the 'Settings' tab of the settings page (by default, the uploads folder of WordPress and its URL). The character icons in the existing posts are displayed with the current URL.
+* Split the settings page into the 'Character icons' and 'Settings' tabs.
+* On a multisite network, only network administrators (super admins) can change the base folder and base URL.
 = 1.0.2 =
 * Added the option to choose the imported character icon images shown in 'Character icon (preset)' of the block (all of them are shown by default).
 * Added the bulk deletion of the imported character icon images to the settings page.
@@ -75,6 +83,9 @@ Note: The imported icon images cannot be selected in the "Character icon (preset
 = 0.8.1 =
 * First release.
 == Upgrade Notice ==
+
+= 1.1.0 =
+When the URL of the character icon folder is changed in the settings page, blocks saved after that can no longer be edited with the legacy block ('Use legacy block' option).
 
 = 1.0.0 =
 Requires WordPress 6.6 or later and PHP 7.4 or later. If you have a problem with the new block, enable 'Use legacy block' in the Guten-bubble settings page.
