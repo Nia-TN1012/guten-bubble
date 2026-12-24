@@ -3,7 +3,7 @@ Contributors: niatn1012
 Donate link: 
 Tags: speech, bubble, balloon
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -59,6 +59,8 @@ Note: The imported icon images cannot be selected in the "Character icon (preset
 
 == Changelog ==
 
+= 1.1.1 =
+* Tested with WordPress 7.2.
 = 1.1.0 =
 * Added the base folder and base URL of the character icon folder to the 'Settings' tab of the settings page (by default, the uploads folder of WordPress and its URL). The character icons in the existing posts are displayed with the current URL.
 * Split the settings page into the 'Character icons' and 'Settings' tabs.
